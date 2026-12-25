@@ -1,0 +1,46 @@
+{
+  "_notice": "SYNTHETIC. Hand-written for tests. Not captured from AWS and not experimental evidence. 111122223333 is an AWS documentation example account.",
+  "data_status": "synthetic",
+  "source": "synthetic_fixture",
+  "identity": {
+    "account_id": "111122223333",
+    "arn": "arn:aws:iam::111122223333:role/lab/synthetic-report-reader",
+    "aws_unique_id": "AROASYNTHETICEXAMPLE1"
+  },
+  "workload_arn": "arn:aws:ec2:us-east-1:111122223333:instance/i-00000000000000001",
+  "events": [
+    {
+      "account_id": "111122223333",
+      "event_id": "00000000-0000-4000-8000-000000000001",
+      "occurred_at": "2026-01-15T08:00:00Z",
+      "source": "synthetic_fixture",
+      "source_ref": "tests/fixtures/synthetic_events.json#1",
+      "payload": {
+        "eventID": "00000000-0000-4000-8000-000000000001",
+        "eventTime": "2026-01-15T08:00:00Z",
+        "eventSource": "s3.amazonaws.com",
+        "eventName": "GetObject",
+        "awsRegion": "us-east-1",
+        "recipientAccountId": "111122223333",
+        "requestParameters": { "bucketName": "synthetic-example-bucket", "key": "reports/a.txt" }
+      }
+    },
+    {
+      "account_id": "111122223333",
+      "event_id": "00000000-0000-4000-8000-000000000002",
+      "occurred_at": "2026-01-15T08:05:00Z",
+      "source": "synthetic_fixture",
+      "source_ref": "tests/fixtures/synthetic_events.json#2",
+      "payload": {
+        "eventID": "00000000-0000-4000-8000-000000000002",
+        "eventTime": "2026-01-15T08:05:00Z",
+        "eventSource": "s3.amazonaws.com",
+        "eventName": "DeleteObject",
+        "awsRegion": "us-east-1",
+        "recipientAccountId": "111122223333",
+        "errorCode": "AccessDenied",
+        "requestParameters": { "bucketName": "synthetic-example-bucket", "key": "reports/b.txt" }
+      }
+    }
+  ]
+}

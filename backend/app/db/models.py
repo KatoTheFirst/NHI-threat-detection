@@ -1,0 +1,413 @@
+"""Schema quan hệ của Phase 1.
+
+Ba nhóm thông tin được giữ riêng: quan sát (identity, policy, workload, event),
+hồ sơ do con người xác nhận (business profile) và suy luận (behavioral profile, signal, alert).
+Các bảng suy luận mới chỉ có cấu trúc, chưa có thuật toán nào ghi vào.
+"""
+
+import uuid
+from datetime import datetime
+from enum import StrEnum
+
+from sqlalchemy import (
+    CheckConstraint,
+    Column,
+    ForeignKey,
+    Index,
+    String,
+    Table,
+    Text,
+    UniqueConstraint,
+    Uuid,
+    func,
+    text,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.db.base import AccountId, Base, DatasetScoped, Sha256, dataset_fk, str_enum
+
+ACCOUNT_CHECK = "account_id ~ '^[0-9]{12}$'"
+
+
+class DataStatus(StrEnum):
+    VERIFIED = "verified"  # AWS-Verified: đã đối chiếu với bản ghi sandbox
+    SYNTHETIC = "synthetic"  # fixture tự tạo
+    SIMULATED = "simulated"  # đầu ra của mô phỏng
+    UNKNOWN = "unknown"  # chưa xác minh
+
+
+class JobStatus(StrEnum):
+    PENDING = "pending"
+    RUNNING = "running"
+    SUCCEEDED = "succeeded"
+    PARTIAL = "partial"
+    FAILED = "failed"
+
+
+class Coverage(StrEnum):
+    COMPLETE = "complete"
+    PARTIAL = "partial"
+    UNKNOWN = "unknown"
+
+
+class PolicyType(StrEnum):
+    INLINE = "inline"
+    MANAGED = "managed"
+    TRUST = "trust"
+    PERMISSIONS_BOUNDARY = "permissions_boundary"
+
+
+class EventOutcome(StrEnum):
+    SUCCEEDED = "succeeded"
+    DENIED = "denied"
+    FAILED = "failed"
+    UNKNOWN = "unknown"
+
+
+class ProfileStatus(StrEnum):
+    DRAFT = "draft"
+    APPROVED = "approved"
+    RETIRED = "retired"
+
+
+class SignalResult(StrEnum):
+    MATCH = "match"
+    NO_MATCH = "no_match"
+    INSUFFICIENT_EVIDENCE = "insufficient_evidence"
+    UNKNOWN = "unknown"
+
+
+class AlertStatus(StrEnum):
+    OPEN = "open"
+    REVIEWING = "reviewing"
+    CLOSED = "closed"
+
+
+class Dataset(Base):
+    """Tập dữ liệu cùng nguồn gốc. Chỉ được là verified khi có tham chiếu kiểm chứng."""
+
+    __tablename__ = "datasets"
+    __table_args__ = (
+        CheckConstraint(
+            "data_status <> 'verified' OR length(trim(coalesce(verification_ref, ''))) > 0",
+            name="verified_needs_ref",
+        ),
+    )
+
+    name: Mapped[str] = mapped_column(String(128), unique=True)
+    data_status: Mapped[DataStatus] = mapped_column(
+        str_enum(DataStatus, "data_status"),
+        default=DataStatus.UNKNOWN,
+        server_default=DataStatus.UNKNOWN.value,
+    )
+    verification_ref: Mapped[str | None] = mapped_column(String(512))
+
+
+class CollectionJob(DatasetScoped, Base):
+    __tablename__ = "collection_jobs"
+    __table_args__ = (
+        UniqueConstraint("dataset_id", "id"),
+        CheckConstraint(
+            "received_count >= 0 AND inserted_count >= 0 AND duplicate_count >= 0 "
+            "AND conflict_count >= 0 AND rejected_count >= 0",
+            name="counts_non_negative",
+        ),
+        CheckConstraint("finished_at >= started_at", name="finished_after_started"),
+    )
+
+    source: Mapped[str] = mapped_column(String(64))
+    status: Mapped[JobStatus] = mapped_column(
+        str_enum(JobStatus, "status"), default=JobStatus.PENDING
+    )
+    coverage: Mapped[Coverage] = mapped_column(
+        str_enum(Coverage, "coverage"), default=Coverage.UNKNOWN
+    )
+    checkpoint: Mapped[str | None] = mapped_column(Text)
+    started_at: Mapped[datetime | None]
+    finished_at: Mapped[datetime | None]
+    received_count: Mapped[int] = mapped_column(default=0)
+    inserted_count: Mapped[int] = mapped_column(default=0)
+    duplicate_count: Mapped[int] = mapped_column(default=0)
+    conflict_count: Mapped[int] = mapped_column(default=0)
+    rejected_count: Mapped[int] = mapped_column(default=0)
+    error_code: Mapped[str | None] = mapped_column(String(64))
+
+
+class Identity(DatasetScoped, Base):
+    """IAM role. Tên role chỉ để hiển thị.
+
+    ARN được dùng lại khi role bị xóa rồi tạo lại cùng tên, nên unique ID của IAM (AROA...)
+    cũng nằm trong khóa. Unique ID chưa biết được coi là một giá trị riêng.
+    """
+
+    __tablename__ = "identities"
+    __table_args__ = (
+        UniqueConstraint("dataset_id", "id"),
+        UniqueConstraint(
+            "dataset_id", "account_id", "arn", "aws_unique_id", postgresql_nulls_not_distinct=True
+        ),
+        CheckConstraint(ACCOUNT_CHECK, name="account_id_format"),
+        CheckConstraint(
+            "split_part(arn, ':', 3) = 'iam' AND split_part(arn, ':', 5) = account_id "
+            "AND starts_with(split_part(arn, ':', 6), 'role/')",
+            name="arn_is_role_in_account",
+        ),
+    )
+
+    account_id: Mapped[str] = mapped_column(AccountId)
+    arn: Mapped[str] = mapped_column(String(2048))
+    aws_unique_id: Mapped[str | None] = mapped_column(String(128))
+    name: Mapped[str] = mapped_column(String(64))
+
+
+class IamPolicySnapshot(DatasetScoped, Base):
+    """Nội dung policy tại một thời điểm quan sát. Không khẳng định quyền hiệu lực."""
+
+    __tablename__ = "iam_policy_snapshots"
+    __table_args__ = (
+        dataset_fk("identity_id", "identities"),
+        dataset_fk("collection_job_id", "collection_jobs"),
+        UniqueConstraint(
+            "dataset_id", "identity_id", "policy_type", "policy_name", "observed_at",
+            name="uq_iam_policy_snapshots_observation",
+        ),
+    )  # fmt: skip
+
+    identity_id: Mapped[uuid.UUID]
+    collection_job_id: Mapped[uuid.UUID | None]
+    policy_type: Mapped[PolicyType] = mapped_column(str_enum(PolicyType, "policy_type"))
+    policy_name: Mapped[str] = mapped_column(String(128))
+    policy_arn: Mapped[str | None] = mapped_column(String(2048))
+    policy_version: Mapped[str | None] = mapped_column(String(32))
+    document: Mapped[dict]
+    document_sha256: Mapped[str] = mapped_column(Sha256)
+    observed_at: Mapped[datetime]
+    received_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class Workload(DatasetScoped, Base):
+    """EC2 instance. Liên kết với role theo thời gian thuộc Phase 2, nên không có identity_id."""
+
+    __tablename__ = "workloads"
+    __table_args__ = (
+        UniqueConstraint("dataset_id", "id"),
+        UniqueConstraint("dataset_id", "account_id", "arn"),
+        CheckConstraint(ACCOUNT_CHECK, name="account_id_format"),
+        CheckConstraint(
+            "split_part(arn, ':', 3) = 'ec2' AND split_part(arn, ':', 5) = account_id "
+            "AND starts_with(split_part(arn, ':', 6), 'instance/')",
+            name="arn_is_instance_in_account",
+        ),
+    )
+
+    account_id: Mapped[str] = mapped_column(AccountId)
+    arn: Mapped[str] = mapped_column(String(2048))
+    name: Mapped[str | None] = mapped_column(String(256))
+
+
+class RawEvent(DatasetScoped, Base):
+    """Sự kiện như đã nhận. Khóa chống trùng là (dataset, account nhận, event ID)."""
+
+    __tablename__ = "raw_events"
+    __table_args__ = (
+        UniqueConstraint("dataset_id", "id"),
+        UniqueConstraint("dataset_id", "account_id", "event_id", name="uq_raw_events_dedup"),
+        dataset_fk("collection_job_id", "collection_jobs"),
+        CheckConstraint(ACCOUNT_CHECK, name="account_id_format"),
+        Index(None, "dataset_id", "occurred_at"),
+    )
+
+    account_id: Mapped[str] = mapped_column(AccountId)
+    event_id: Mapped[uuid.UUID] = mapped_column(Uuid)
+    occurred_at: Mapped[datetime]
+    received_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    source: Mapped[str] = mapped_column(String(64))
+    source_ref: Mapped[str] = mapped_column(String(2048))
+    collection_job_id: Mapped[uuid.UUID | None]
+    payload: Mapped[dict]
+    payload_sha256: Mapped[str] = mapped_column(Sha256)
+
+
+class NormalizedEvent(DatasetScoped, Base):
+    """Trường bảo mật trích từ một raw event. Nguồn gốc truy qua raw_event_id.
+
+    identity_id hoặc workload_id để trống nghĩa là chưa xác định được, không phải không có.
+    """
+
+    __tablename__ = "normalized_events"
+    __table_args__ = (
+        UniqueConstraint("dataset_id", "id"),
+        UniqueConstraint("raw_event_id", "normalizer_version"),
+        dataset_fk("raw_event_id", "raw_events"),
+        dataset_fk("identity_id", "identities"),
+        dataset_fk("workload_id", "workloads"),
+        Index(None, "dataset_id", "identity_id", "occurred_at"),
+        Index(None, "dataset_id", "session_ref", "occurred_at"),
+    )
+
+    raw_event_id: Mapped[uuid.UUID]
+    normalizer_version: Mapped[str] = mapped_column(String(32))
+    identity_id: Mapped[uuid.UUID | None]
+    workload_id: Mapped[uuid.UUID | None]
+    session_ref: Mapped[str | None] = mapped_column(String(128))  # đã giả danh hóa
+    occurred_at: Mapped[datetime]
+    received_at: Mapped[datetime]
+    event_source: Mapped[str] = mapped_column(String(128))
+    event_name: Mapped[str] = mapped_column(String(128))
+    region: Mapped[str | None] = mapped_column(String(32))
+    bucket: Mapped[str | None] = mapped_column(String(255))
+    object_key: Mapped[str | None] = mapped_column(Text)
+    outcome: Mapped[EventOutcome] = mapped_column(
+        str_enum(EventOutcome, "outcome"), default=EventOutcome.UNKNOWN
+    )
+    error_code: Mapped[str | None] = mapped_column(String(128))
+
+
+class BusinessProfile(DatasetScoped, Base):
+    """Phạm vi nghiệp vụ do con người khai báo và duyệt theo phiên bản."""
+
+    __tablename__ = "business_profiles"
+    __table_args__ = (
+        UniqueConstraint("dataset_id", "id"),
+        UniqueConstraint("identity_id", "version"),
+        dataset_fk("identity_id", "identities"),
+        CheckConstraint("version > 0", name="version_positive"),
+        CheckConstraint("valid_to > valid_from", name="valid_range"),
+        CheckConstraint(
+            "status = 'draft' OR (approver_ref IS NOT NULL AND approved_at IS NOT NULL "
+            "AND valid_from IS NOT NULL)",
+            name="approval_recorded",
+        ),
+    )
+
+    identity_id: Mapped[uuid.UUID]
+    version: Mapped[int]
+    status: Mapped[ProfileStatus] = mapped_column(
+        str_enum(ProfileStatus, "status"), default=ProfileStatus.DRAFT
+    )
+    purpose: Mapped[str] = mapped_column(Text)
+    approver_ref: Mapped[str | None] = mapped_column(String(128))
+    approved_at: Mapped[datetime | None]
+    valid_from: Mapped[datetime | None]
+    valid_to: Mapped[datetime | None]
+    scopes: Mapped[list["ProfileScope"]] = relationship(cascade="all, delete-orphan")
+
+
+class ProfileScope(Base):
+    """Một tổ hợp được phép. Giữ nguyên cả dòng, không ghép chéo các dòng với nhau."""
+
+    __tablename__ = "profile_scopes"
+    __table_args__ = (
+        CheckConstraint(
+            "(utc_hour_start IS NULL) = (utc_hour_end IS NULL) "
+            "AND utc_hour_start BETWEEN 0 AND 23 AND utc_hour_end BETWEEN 1 AND 24",
+            name="utc_hours",
+        ),
+    )
+
+    business_profile_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("business_profiles.id", ondelete="CASCADE"), index=True
+    )
+    workload_arn: Mapped[str | None] = mapped_column(String(2048))
+    action: Mapped[str] = mapped_column(String(128))
+    bucket: Mapped[str] = mapped_column(String(255))
+    prefix: Mapped[str] = mapped_column(Text, default="")
+    utc_hour_start: Mapped[int | None]
+    utc_hour_end: Mapped[int | None]
+
+
+class BehavioralProfile(DatasetScoped, Base):
+    """Thống kê lịch sử trong cửa sổ [window_start, window_end). Không phải sự cho phép."""
+
+    __tablename__ = "behavioral_profiles"
+    __table_args__ = (
+        UniqueConstraint("dataset_id", "id"),
+        UniqueConstraint(
+            "identity_id",
+            "model_version",
+            "window_start",
+            "window_end",
+            name="uq_behavioral_profiles_window",
+        ),
+        dataset_fk("identity_id", "identities"),
+        CheckConstraint("window_end > window_start", name="window_range"),
+        CheckConstraint("sample_count >= 0", name="sample_count_non_negative"),
+    )
+
+    identity_id: Mapped[uuid.UUID]
+    model_version: Mapped[str] = mapped_column(String(32))
+    window_start: Mapped[datetime]
+    window_end: Mapped[datetime]
+    sample_count: Mapped[int]
+    coverage: Mapped[Coverage] = mapped_column(
+        str_enum(Coverage, "coverage"), default=Coverage.UNKNOWN
+    )
+    counts: Mapped[dict]
+
+
+alert_signals = Table(
+    "alert_signals",
+    Base.metadata,
+    Column("dataset_id", Uuid, nullable=False),
+    Column("alert_id", Uuid, primary_key=True),
+    Column("signal_id", Uuid, primary_key=True),
+    dataset_fk("alert_id", "alerts"),
+    dataset_fk("signal_id", "detection_signals"),
+)
+
+
+class DetectionSignal(DatasetScoped, Base):
+    """Kết quả một quy tắc trên một sự kiện. Thiếu căn cứ thì phải kèm lý do."""
+
+    __tablename__ = "detection_signals"
+    __table_args__ = (
+        UniqueConstraint("dataset_id", "id"),
+        UniqueConstraint(
+            "normalized_event_id", "rule_id", "rule_version", "input_revision",
+            name="uq_detection_signals_evaluation",
+        ),
+        dataset_fk("normalized_event_id", "normalized_events"),
+        dataset_fk("business_profile_id", "business_profiles"),
+        dataset_fk("behavioral_profile_id", "behavioral_profiles"),
+        CheckConstraint("jsonb_typeof(reasons) = 'array'", name="reasons_is_array"),
+        CheckConstraint("result = 'no_match' OR reasons <> '[]'::jsonb", name="reasons_required"),
+    )  # fmt: skip
+
+    normalized_event_id: Mapped[uuid.UUID]
+    business_profile_id: Mapped[uuid.UUID | None]
+    behavioral_profile_id: Mapped[uuid.UUID | None]
+    rule_id: Mapped[str] = mapped_column(String(32))
+    rule_version: Mapped[str] = mapped_column(String(32))
+    input_revision: Mapped[int] = mapped_column(default=1)
+    result: Mapped[SignalResult] = mapped_column(str_enum(SignalResult, "result"))
+    reasons: Mapped[list] = mapped_column(default=list, server_default=text("'[]'::jsonb"))
+
+
+class Alert(DatasetScoped, Base):
+    """Nhóm tín hiệu cần người xem xét. Không phải kết luận tấn công."""
+
+    __tablename__ = "alerts"
+    __table_args__ = (
+        UniqueConstraint("dataset_id", "id"),
+        UniqueConstraint("dataset_id", "group_key"),
+        dataset_fk("identity_id", "identities"),
+        CheckConstraint("revision > 0", name="revision_positive"),
+        CheckConstraint("last_event_at >= first_event_at", name="event_range"),
+        Index(None, "dataset_id", "status", "last_event_at"),
+    )
+
+    identity_id: Mapped[uuid.UUID | None]
+    group_key: Mapped[str] = mapped_column(String(256))
+    title: Mapped[str] = mapped_column(String(256))
+    status: Mapped[AlertStatus] = mapped_column(
+        str_enum(AlertStatus, "status"), default=AlertStatus.OPEN
+    )
+    revision: Mapped[int] = mapped_column(default=1)
+    first_event_at: Mapped[datetime]
+    last_event_at: Mapped[datetime]
+    signals: Mapped[list[DetectionSignal]] = relationship(
+        secondary=alert_signals,
+        primaryjoin=lambda: Alert.id == alert_signals.c.alert_id,
+        secondaryjoin=lambda: DetectionSignal.id == alert_signals.c.signal_id,
+        viewonly=True,
+    )

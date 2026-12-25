@@ -10,6 +10,7 @@
 6. [IAM evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html) — giới hạn khi chỉ đọc policy của role.
 7. [Amazon S3 và CloudTrail](https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-logging-s3-info.html) — các API cấp object.
 8. [Boto3 credentials](https://docs.aws.amazon.com/boto3/latest/guide/credentials.html) — chuỗi tìm thông tin xác thực.
+9. [IAM identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html) — ARN, tên và unique ID khi tạo lại cùng tên.
 
 ## Phiên bản
 

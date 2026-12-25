@@ -1,6 +1,6 @@
 # Kiến trúc dự kiến
 
-Một backend Python chia module, một tiến trình worker theo lô dùng chung mã nghiệp vụ, một API FastAPI và một PostgreSQL. Cách này cho phép kiểm thử từng bước bằng đầu vào cố định và dùng giao dịch cục bộ. React chỉ gọi API. Experimental Lab chạy tách biệt. Phase 0 chưa tạo dịch vụ.
+Một backend Python chia module, một tiến trình worker theo lô dùng chung mã nghiệp vụ, một API FastAPI và một PostgreSQL. Cách này cho phép kiểm thử từng bước bằng đầu vào cố định và dùng giao dịch cục bộ. React chỉ gọi API. Experimental Lab chạy tách biệt. Đến Phase 1 mới có nền backend và schema, xem [phần đã triển khai](#đã-triển-khai-ở-phase-1).
 
 ## Luồng dữ liệu và trách nhiệm
 
@@ -51,6 +51,28 @@ Mỗi bảng có id nội bộ. Các khóa kết thúc bằng _id tham chiếu t
 | alerts, alert_evidence, alert_history | group_key duy nhất trong dataset, status, revision. Liên kết nhiều–nhiều với evaluations, lịch sử actor_ref, thời điểm và lý do |
 
 Index theo phiên và thời gian sự kiện, trạng thái và thời gian cảnh báo. Chốt checkpoint sau khi ghi lô thành công. Replay cùng đầu vào không phát sinh đánh giá trùng. Khi có bằng chứng mới, tăng input_revision và đánh giá lại cửa sổ bị ảnh hưởng, giữ kết quả cũ để kiểm toán.
+
+### Đã triển khai ở Phase 1
+
+Bảng trên là thiết kế đích. Migration 0001 tạo 13 bảng, tên gọi trong mã như sau.
+
+| Bảng thật | Tương ứng và khác biệt |
+| --- | --- |
+| datasets | data_status gồm verified (AWS-Verified), synthetic, simulated, unknown. Mặc định unknown. verified bắt buộc có verification_ref |
+| collection_jobs | collection_runs. Đếm received, inserted, duplicate, conflict, rejected |
+| identities, workloads | roles, instances. Khóa gồm dataset, account và ARN. identities thêm unique ID của IAM vì role tạo lại cùng tên dùng lại ARN [9] |
+| iam_policy_snapshots | policy_snapshots |
+| raw_events, normalized_events | events được tách đôi để giữ bản đã nhận và cho phép chuẩn hóa lại theo normalizer_version |
+| business_profiles, profile_scopes | Giữ nguyên |
+| behavioral_profiles | baselines |
+| detection_signals | evaluations |
+| alerts, alert_signals | alerts, alert_evidence |
+
+- **Dataset.** Bản ghi thừa hưởng data_status từ dataset. Khóa ngoại ghép (dataset_id, id) khiến PostgreSQL từ chối liên kết chéo dataset. Ngoại lệ là profile_scopes, chỉ thuộc dataset qua hồ sơ cha.
+- **Chống trùng.** UNIQUE(dataset_id, account_id, event_id) với INSERT ... ON CONFLICT DO NOTHING. account_id là recipientAccountId, có thể khác account gọi [4]. Có dataset_id trong khóa để fixture không chặn sự kiện thật trùng ID. Cùng khóa mà khác nội dung được đếm là conflict và giữ bản đầu tiên.
+- **Provenance.** Mỗi raw event giữ occurred_at, received_at, source, source_ref, collection_job_id và SHA-256 của payload.
+- **Chưa có.** bindings (role–instance theo thời gian), sessions, alert_history và ràng buộc hồ sơ đã duyệt không chồng thời gian. Workload vì vậy chưa liên kết với role. API mới có /health/live và /health/ready.
+- **Giới hạn.** payload lưu nguyên bản, chưa che dữ liệu. Phải loại token và khóa truy cập trước khi nhận log thật.
 
 ## Hợp đồng HTTP dự kiến
 

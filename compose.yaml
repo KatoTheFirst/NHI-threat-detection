@@ -1,0 +1,65 @@
+name: nhi-threat-detection
+
+x-backend-env: &backend-env
+  APP_ENV: ${APP_ENV:-local}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  POSTGRES_HOST: db
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: ${POSTGRES_DB:-nhi}
+  POSTGRES_USER: ${POSTGRES_USER:-nhi}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+
+services:
+  db:
+    image: postgres:17.12-bookworm
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nhi}
+      POSTGRES_USER: ${POSTGRES_USER:-nhi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # -h 127.0.0.1: bỏ qua server tạm chỉ nghe socket trong lúc khởi tạo volume.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build: { context: backend, target: runtime }
+    command: ["alembic", "upgrade", "head"]
+    environment: *backend-env
+    depends_on:
+      db: { condition: service_healthy }
+
+  backend:
+    build: { context: backend, target: runtime }
+    environment: *backend-env
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=4)"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # Chỉ chạy khi gọi: docker compose run --rm test
+  test:
+    profiles: [test]
+    build: { context: backend, target: test }
+    environment:
+      <<: *backend-env
+      APP_ENV: test
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  db-data:

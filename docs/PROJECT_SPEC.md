@@ -36,4 +36,6 @@ Synthetic dùng fixture tự tạo. Simulated dùng kết quả mô phỏng. AWS
 | Giao diện | Node.js 24 LTS, React và React DOM 19.2.4, TypeScript 5.9.3 |
 | Công cụ | Docker Compose 5.8.1, Pytest 9.2.0 |
 
-Đã đối chiếu các dòng runtime và metadata gói phát hành trong [nguồn tham khảo](REFERENCES.md). Đây là lựa chọn thiết kế. Phase 1 cần giải phụ thuộc, kiểm tra bản vá, khóa phiên bản và kiểm thử tích hợp trước khi xác nhận tương thích toàn bộ.
+Phase 1 đã khóa và kiểm thử tích hợp Python 3.12.16, FastAPI, PostgreSQL, SQLAlchemy, psycopg, Alembic và Pytest đúng phiên bản trên, với Docker Compose 5.6.1. Boto3 và giao diện chưa được kiểm tra.
+
+Đã đối chiếu các dòng runtime và metadata gói phát hành trong [nguồn tham khảo](REFERENCES.md). Đây là lựa chọn thiết kế. Chỉ xác nhận tương thích cho phần đã kiểm thử tích hợp.
