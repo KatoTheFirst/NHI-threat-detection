@@ -1,0 +1,15 @@
+# Lộ trình và điều kiện nghiệm thu
+
+Đây là kế hoạch đề xuất. Mỗi phase chỉ bắt đầu khi chủ dự án yêu cầu. Trước khi kết thúc từng phase, thực hiện quy trình kiểm thử, rà soát và Git trong [AGENTS.md](../AGENTS.md).
+
+| Phase | Phạm vi | Điều kiện hoàn thành |
+| --- | --- | --- |
+| 0 | Khởi tạo, kiến trúc và tài liệu | 12 tệp được kiểm tra, ghi nhận trạng thái Git |
+| 1 | Nền tảng cục bộ | Khóa phụ thuộc, Compose khởi động API, PostgreSQL và giao diện cơ bản, migration lên/xuống, health check, Pytest và build TypeScript đạt. Không kết nối AWS. |
+| 2 | Collector, chuẩn hóa và inventory | Kiểm thử ngoại tuyến với Synthetic, replay, lỗi dữ liệu và liên kết mơ hồ. Mặc định tắt thu thập thật. |
+| 3 | Phân tích policy và quản lý hồ sơ | Có kiểm thử điều kiện chưa hỗ trợ, phiên bản, phê duyệt và phân quyền |
+| 4 | Hành vi, ngữ cảnh, phát hiện và cảnh báo | Ca dương, âm, thiếu bằng chứng, đến muộn và chống trùng cho từng quy tắc |
+| 5 | API và dashboard | Kiểm thử hợp đồng, quyền truy cập, che dữ liệu và truy vết bằng chứng từ giao diện |
+| 6 | Lab sandbox và đánh giá | Đối chiếu ca đã được duyệt, phân tách nguồn, lưu bằng chứng riêng, kiểm tra dọn dẹp và ghi giới hạn |
+
+Trước Phase 6 cần xác nhận sandbox, Region, các quyền tách biệt, phạm vi log và lưu trữ, ngân sách, thời gian chạy và kế hoạch thu hồi tài nguyên lab. Nếu chưa được phép, dừng trước thao tác AWS.
