@@ -1,0 +1,114 @@
+{
+ "generated_at": "2026-12-25T13:52:08+00:00",
+ "data_status": "synthetic",
+ "security": [
+  {
+   "check": "Mọi cổng chỉ mở trên 127.0.0.1",
+   "passed": true,
+   "observed": [
+    "127.0.0.1"
+   ]
+  },
+  {
+   "check": "Container ứng dụng không chạy bằng root",
+   "passed": true,
+   "observed": {
+    "backend": "999",
+    "worker": "999",
+    "aws-worker": "999",
+    "frontend": "101"
+   }
+  },
+  {
+   "check": "Chỉ aws-worker thấy thư mục AWS",
+   "passed": true,
+   "observed": [
+    "aws-worker"
+   ]
+  },
+  {
+   "check": "Mount của worker là chỉ đọc",
+   "passed": true,
+   "observed": []
+  },
+  {
+   "check": "Không container nào chạy đặc quyền",
+   "passed": true,
+   "observed": []
+  },
+  {
+   "check": "Dashboard có Content-Security-Policy chặt",
+   "passed": true,
+   "observed": "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+  },
+  {
+   "check": "Có X-Content-Type-Options",
+   "passed": true,
+   "observed": "nosniff"
+  },
+  {
+   "check": "Không lộ phiên bản nginx",
+   "passed": true,
+   "observed": "nginx"
+  },
+  {
+   "check": "Từ chối tên miền lạ (DNS rebinding)",
+   "passed": true,
+   "observed": 421
+  },
+  {
+   "check": "Không cho phép CORS",
+   "passed": true,
+   "observed": 405
+  },
+  {
+   "check": "Yêu cầu quá lớn bị nginx chặn",
+   "passed": true,
+   "observed": 413
+  },
+  {
+   "check": "API từ chối khi chưa đăng nhập",
+   "passed": true,
+   "observed": 401
+  },
+  {
+   "check": "Không đọc được tệp ngoài thư mục web",
+   "passed": true,
+   "observed": 400
+  },
+  {
+   "check": "Log không chứa bí mật",
+   "passed": true,
+   "observed": "đã quét mọi dịch vụ"
+  }
+ ],
+ "latency": {
+  "rounds": 8,
+  "worker_interval_seconds": 15,
+  "events_in_dataset": 38,
+  "file_to_alert_seconds": [
+   14.93,
+   12.87,
+   11.22,
+   9.15,
+   7.3,
+   20.16,
+   18.08,
+   16.59
+  ],
+  "file_to_alert_median": 13.899999999999999,
+  "file_to_alert_max": 20.16,
+  "ingest_to_detection_seconds": [
+   0.12,
+   0.09,
+   0.1,
+   0.25,
+   0.16,
+   0.12,
+   0.19,
+   0.39
+  ],
+  "ingest_to_detection_median": 0.14,
+  "cloudtrail_delivery_seconds": null
+ }
+}

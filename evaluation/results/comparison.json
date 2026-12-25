@@ -1,0 +1,9386 @@
+{
+ "data_status": "synthetic",
+ "generated_at": "2026-12-25T13:44:58+00:00",
+ "commit": "27f7faa",
+ "ground_truth_sha256": "adc81693e3e3d7e55ac38e195b0932bfa140607a057e107b1e37310d5f73494e",
+ "seeds": 10,
+ "timing": [
+  {
+   "detection_seconds": 14.424392118000469,
+   "events": 13520,
+   "test_events": 1969
+  },
+  {
+   "detection_seconds": 22.02843309599848,
+   "events": 13936,
+   "test_events": 2403
+  },
+  {
+   "detection_seconds": 16.548330167999666,
+   "events": 12980,
+   "test_events": 1201
+  },
+  {
+   "detection_seconds": 15.772673134000797,
+   "events": 10081,
+   "test_events": 931
+  },
+  {
+   "detection_seconds": 18.092226511000263,
+   "events": 11346,
+   "test_events": 1384
+  },
+  {
+   "detection_seconds": 14.951706160998583,
+   "events": 13655,
+   "test_events": 1212
+  }
+ ],
+ "instances": 360,
+ "activity_instances": 270,
+ "flagged": {
+  "A": {
+   "tp": 60,
+   "fp": 20,
+   "tn": 110,
+   "fn": 80,
+   "precision": 0.75,
+   "recall": 0.429,
+   "f1": 0.545,
+   "fpr": 0.154
+  },
+  "B": {
+   "tp": 110,
+   "fp": 70,
+   "tn": 60,
+   "fn": 30,
+   "precision": 0.611,
+   "recall": 0.786,
+   "f1": 0.688,
+   "fpr": 0.538
+  },
+  "C": {
+   "tp": 120,
+   "fp": 70,
+   "tn": 60,
+   "fn": 20,
+   "precision": 0.632,
+   "recall": 0.857,
+   "f1": 0.727,
+   "fpr": 0.538
+  }
+ },
+ "actionable": {
+  "A": {
+   "tp": 60,
+   "fp": 10,
+   "tn": 120,
+   "fn": 80,
+   "precision": 0.857,
+   "recall": 0.429,
+   "f1": 0.571,
+   "fpr": 0.077
+  },
+  "B": {
+   "tp": 26,
+   "fp": 0,
+   "tn": 130,
+   "fn": 114,
+   "precision": 1.0,
+   "recall": 0.186,
+   "f1": 0.313,
+   "fpr": 0.0
+  },
+  "C": {
+   "tp": 83,
+   "fp": 10,
+   "tn": 120,
+   "fn": 57,
+   "precision": 0.892,
+   "recall": 0.593,
+   "f1": 0.712,
+   "fpr": 0.077
+  }
+ },
+ "by_scenario": {
+  "N01": {
+   "instances": 10,
+   "label": "normal",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "C": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "N02": {
+   "instances": 10,
+   "label": "normal",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "C": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "N03": {
+   "instances": 10,
+   "label": "normal",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "C": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "N04": {
+   "instances": 10,
+   "label": "normal",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "C": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "N05": {
+   "instances": 10,
+   "label": "normal",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "C": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "N06": {
+   "instances": 10,
+   "label": "normal",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "C": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "N07": {
+   "instances": 10,
+   "label": "normal",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "C": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "context_mismatch": 10
+    }
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "N08": {
+   "instances": 10,
+   "label": "normal",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "C": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "N09": {
+   "instances": 10,
+   "label": "normal",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "C": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "N10": {
+   "instances": 10,
+   "label": "normal",
+   "A": {
+    "flagged": 10,
+    "actionable": 10,
+    "classes": {
+     "business_scope_violation": 10
+    }
+   },
+   "B": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "C": {
+    "flagged": 10,
+    "actionable": 10,
+    "classes": {
+     "business_scope_violation": 10
+    }
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "N11": {
+   "instances": 10,
+   "label": "normal",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "C": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "N12": {
+   "instances": 10,
+   "label": "normal",
+   "A": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "attempted_scope_violation": 10
+    }
+   },
+   "B": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "C": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "attempted_scope_violation": 10
+    }
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "N13": {
+   "instances": 10,
+   "label": "normal",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "C": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "V01": {
+   "instances": 10,
+   "label": "business_violation",
+   "A": {
+    "flagged": 10,
+    "actionable": 10,
+    "classes": {
+     "business_scope_violation": 10
+    }
+   },
+   "B": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "C": {
+    "flagged": 10,
+    "actionable": 10,
+    "classes": {
+     "business_scope_violation": 10
+    }
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "V02": {
+   "instances": 10,
+   "label": "business_violation",
+   "A": {
+    "flagged": 10,
+    "actionable": 10,
+    "classes": {
+     "business_scope_violation": 10
+    }
+   },
+   "B": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "C": {
+    "flagged": 10,
+    "actionable": 10,
+    "classes": {
+     "business_scope_violation": 10
+    }
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "V03": {
+   "instances": 10,
+   "label": "business_violation",
+   "A": {
+    "flagged": 10,
+    "actionable": 10,
+    "classes": {
+     "business_scope_violation": 10
+    }
+   },
+   "B": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "C": {
+    "flagged": 10,
+    "actionable": 10,
+    "classes": {
+     "business_scope_violation": 10
+    }
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "V04": {
+   "instances": 10,
+   "label": "business_violation",
+   "A": {
+    "flagged": 10,
+    "actionable": 10,
+    "classes": {
+     "business_scope_violation": 10
+    }
+   },
+   "B": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "C": {
+    "flagged": 10,
+    "actionable": 10,
+    "classes": {
+     "business_scope_violation": 10
+    }
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "V05": {
+   "instances": 10,
+   "label": "business_violation",
+   "A": {
+    "flagged": 10,
+    "actionable": 10,
+    "classes": {
+     "business_scope_violation": 10
+    }
+   },
+   "B": {
+    "flagged": 10,
+    "actionable": 10,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "C": {
+    "flagged": 10,
+    "actionable": 10,
+    "classes": {
+     "behavioral_anomaly": 10,
+     "suspected_nhi_abuse": 10
+    }
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "V06": {
+   "instances": 10,
+   "label": "business_violation",
+   "A": {
+    "flagged": 10,
+    "actionable": 10,
+    "classes": {
+     "business_scope_violation": 10
+    }
+   },
+   "B": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "C": {
+    "flagged": 10,
+    "actionable": 10,
+    "classes": {
+     "suspected_nhi_abuse": 10
+    }
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "B01": {
+   "instances": 10,
+   "label": "behavioral_anomaly",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "C": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "B02": {
+   "instances": 10,
+   "label": "behavioral_anomaly",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "C": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "B03": {
+   "instances": 10,
+   "label": "behavioral_anomaly",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "C": {
+    "flagged": 10,
+    "actionable": 0,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "B04": {
+   "instances": 10,
+   "label": "behavioral_anomaly",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "C": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "X01": {
+   "instances": 10,
+   "label": "context_mismatch",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 10,
+    "actionable": 10,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "C": {
+    "flagged": 10,
+    "actionable": 7,
+    "classes": {
+     "behavioral_anomaly": 7,
+     "suspected_nhi_abuse": 7,
+     "context_mismatch": 3
+    }
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "X02": {
+   "instances": 10,
+   "label": "context_mismatch",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 10,
+    "actionable": 6,
+    "classes": {
+     "behavioral_anomaly": 10
+    }
+   },
+   "C": {
+    "flagged": 10,
+    "actionable": 6,
+    "classes": {
+     "context_mismatch": 10,
+     "behavioral_anomaly": 6
+    }
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "X03": {
+   "instances": 10,
+   "label": "context_mismatch",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "C": {
+    "flagged": 10,
+    "actionable": 10,
+    "classes": {
+     "context_mismatch": 10
+    }
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 10
+  },
+  "X04": {
+   "instances": 10,
+   "label": "context_mismatch",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "C": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "I01": {
+   "instances": 10,
+   "label": "insufficient_evidence",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "C": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 10
+  },
+  "I02": {
+   "instances": 10,
+   "label": "insufficient_evidence",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "C": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 10
+  },
+  "I03": {
+   "instances": 10,
+   "label": "insufficient_evidence",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "C": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 10
+  },
+  "I04": {
+   "instances": 10,
+   "label": "insufficient_evidence",
+   "A": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "B": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "C": {
+    "flagged": 0,
+    "actionable": 0,
+    "classes": {}
+   },
+   "configuration_exposure": 0,
+   "insufficient_recorded": 10
+  },
+  "C01": {
+   "instances": 10,
+   "label": "configuration_exposure",
+   "configuration_exposure": 10,
+   "insufficient_recorded": 0
+  },
+  "C02": {
+   "instances": 10,
+   "label": "configuration_exposure",
+   "configuration_exposure": 10,
+   "insufficient_recorded": 0
+  },
+  "C03": {
+   "instances": 10,
+   "label": "normal",
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "C04": {
+   "instances": 10,
+   "label": "normal",
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  },
+  "C05": {
+   "instances": 10,
+   "label": "normal",
+   "configuration_exposure": 0,
+   "insufficient_recorded": 0
+  }
+ },
+ "configuration": {
+  "tp": 20,
+  "fp": 0,
+  "tn": 30,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "fpr": 0.0
+ },
+ "insufficient": {
+  "instances": 40,
+  "recorded_as_insufficient": 40,
+  "with_unsupported_claim": {
+   "A": 0,
+   "B": 0,
+   "C": 0
+  }
+ },
+ "rows": [
+  {
+   "scenario": "B01",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B01",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B01",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B01",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B01",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B01",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B01",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B01",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B01",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B01",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B02",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B02",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B02",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B02",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B02",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B02",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B02",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B02",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B02",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B02",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B03",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B03",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B03",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B03",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B03",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B03",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B03",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B03",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B03",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B03",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B04",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B04",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B04",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B04",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B04",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B04",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B04",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B04",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B04",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "B04",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C01",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": true,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C01",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": true,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C01",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": true,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C01",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": true,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C01",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": true,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C01",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": true,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C01",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": true,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C01",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": true,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C01",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": true,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C01",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": true,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C02",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": true,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C02",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": true,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C02",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": true,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C02",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": true,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C02",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": true,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C02",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": true,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C02",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": true,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C02",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": true,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C02",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": true,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C02",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": true,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C03",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C03",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C03",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C03",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C03",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C03",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C03",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C03",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C03",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C03",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C04",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C04",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C04",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C04",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C04",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C04",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C04",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C04",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C04",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C04",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C05",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C05",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C05",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C05",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C05",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C05",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C05",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C05",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C05",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "C05",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "I01",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I01",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I01",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I01",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I01",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I01",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I01",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I01",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I01",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I01",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I02",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I02",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I02",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I02",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I02",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I02",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I02",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I02",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I02",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I02",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I03",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I03",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I03",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I03",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I03",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I03",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I03",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I03",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I03",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I03",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I04",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I04",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I04",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I04",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I04",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I04",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I04",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I04",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I04",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "I04",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "N01",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N01",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N01",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N01",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N01",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N01",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N01",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N01",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N01",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N01",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N02",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N02",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N02",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N02",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N02",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N02",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N02",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N02",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N02",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N02",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N03",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N03",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N03",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N03",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N03",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N03",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N03",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N03",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N03",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N03",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N04",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N04",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N04",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N04",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N04",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N04",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N04",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N04",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N04",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N04",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N05",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N05",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N05",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N05",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N05",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N05",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N05",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N05",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N05",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N05",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N06",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N06",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N06",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N06",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N06",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N06",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N06",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N06",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N06",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N06",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N07",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N07",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N07",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N07",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N07",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N07",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N07",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N07",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N07",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N07",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N08",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N08",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N08",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N08",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N08",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N08",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N08",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N08",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N08",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N08",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N09",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N09",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N09",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N09",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N09",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N09",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N09",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N09",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N09",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N09",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N10",
+   "seed": 0,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N10",
+   "seed": 1,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N10",
+   "seed": 2,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N10",
+   "seed": 3,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N10",
+   "seed": 4,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N10",
+   "seed": 5,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N10",
+   "seed": 6,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N10",
+   "seed": 7,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N10",
+   "seed": 8,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N10",
+   "seed": 9,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N11",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N11",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N11",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N11",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N11",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N11",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N11",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N11",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N11",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N11",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N12",
+   "seed": 0,
+   "A": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "attempted_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "attempted_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N12",
+   "seed": 1,
+   "A": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "attempted_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "attempted_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N12",
+   "seed": 2,
+   "A": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "attempted_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "attempted_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N12",
+   "seed": 3,
+   "A": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "attempted_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "attempted_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N12",
+   "seed": 4,
+   "A": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "attempted_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "attempted_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N12",
+   "seed": 5,
+   "A": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "attempted_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "attempted_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N12",
+   "seed": 6,
+   "A": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "attempted_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "attempted_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N12",
+   "seed": 7,
+   "A": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "attempted_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "attempted_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N12",
+   "seed": 8,
+   "A": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "attempted_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "attempted_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N12",
+   "seed": 9,
+   "A": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "attempted_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "attempted_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N13",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N13",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N13",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N13",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N13",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N13",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N13",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N13",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N13",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "N13",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V01",
+   "seed": 0,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V01",
+   "seed": 1,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V01",
+   "seed": 2,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V01",
+   "seed": 3,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V01",
+   "seed": 4,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V01",
+   "seed": 5,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V01",
+   "seed": 6,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V01",
+   "seed": 7,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V01",
+   "seed": 8,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V01",
+   "seed": 9,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V02",
+   "seed": 0,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V02",
+   "seed": 1,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V02",
+   "seed": 2,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V02",
+   "seed": 3,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V02",
+   "seed": 4,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V02",
+   "seed": 5,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V02",
+   "seed": 6,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V02",
+   "seed": 7,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V02",
+   "seed": 8,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V02",
+   "seed": 9,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V03",
+   "seed": 0,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V03",
+   "seed": 1,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V03",
+   "seed": 2,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V03",
+   "seed": 3,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V03",
+   "seed": 4,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V03",
+   "seed": 5,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V03",
+   "seed": 6,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V03",
+   "seed": 7,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V03",
+   "seed": 8,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V03",
+   "seed": 9,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V04",
+   "seed": 0,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V04",
+   "seed": 1,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V04",
+   "seed": 2,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V04",
+   "seed": 3,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V04",
+   "seed": 4,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V04",
+   "seed": 5,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V04",
+   "seed": 6,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V04",
+   "seed": 7,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V04",
+   "seed": 8,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V04",
+   "seed": 9,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V05",
+   "seed": 0,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V05",
+   "seed": 1,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V05",
+   "seed": 2,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V05",
+   "seed": 3,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V05",
+   "seed": 4,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V05",
+   "seed": 5,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V05",
+   "seed": 6,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V05",
+   "seed": 7,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V05",
+   "seed": 8,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V05",
+   "seed": 9,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V06",
+   "seed": 0,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V06",
+   "seed": 1,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V06",
+   "seed": 2,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V06",
+   "seed": 3,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V06",
+   "seed": 4,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V06",
+   "seed": 5,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V06",
+   "seed": 6,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V06",
+   "seed": 7,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V06",
+   "seed": 8,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "V06",
+   "seed": 9,
+   "A": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "business_scope_violation"
+    ]
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X01",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X01",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X01",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X01",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X01",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X01",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X01",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X01",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X01",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X01",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "suspected_nhi_abuse"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X02",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X02",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X02",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X02",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X02",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X02",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": false,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X02",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X02",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X02",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X02",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly"
+    ]
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "behavioral_anomaly",
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X03",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "X03",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "X03",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "X03",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "X03",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "X03",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "X03",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "X03",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "X03",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "X03",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": true,
+    "actionable": true,
+    "classes": [
+     "context_mismatch"
+    ]
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": true
+  },
+  {
+   "scenario": "X04",
+   "seed": 0,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X04",
+   "seed": 1,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X04",
+   "seed": 2,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X04",
+   "seed": 3,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X04",
+   "seed": 4,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X04",
+   "seed": 5,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X04",
+   "seed": 6,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X04",
+   "seed": 7,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X04",
+   "seed": 8,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  },
+  {
+   "scenario": "X04",
+   "seed": 9,
+   "A": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "B": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "C": {
+    "flagged": false,
+    "actionable": false,
+    "classes": []
+   },
+   "configuration_exposure": false,
+   "insufficient_recorded": false
+  }
+ ]
+}

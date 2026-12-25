@@ -5,7 +5,7 @@ import logging
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy.exc import IntegrityError, InterfaceError, OperationalError
+from sqlalchemy.exc import DataError, IntegrityError, InterfaceError, OperationalError
 from starlette.exceptions import HTTPException
 
 from app.core.errors import AppError, ConflictError, ServiceUnavailableError
@@ -55,6 +55,11 @@ def register_error_handlers(app: FastAPI) -> None:
     def handle_integrity_error(request: Request, error: IntegrityError) -> JSONResponse:
         logger.warning("database constraint rejected a write", extra={"sqlstate": _state(error)})
         return error_response(request, 409, ConflictError.code, ConflictError.message)
+
+    @app.exception_handler(DataError)
+    def handle_data_error(request: Request, error: DataError) -> JSONResponse:
+        # Giá trị PostgreSQL không lưu được, ví dụ ký tự NUL trong tham số truy vấn.
+        return error_response(request, 422, "validation_error", "Invalid request data")
 
     @app.exception_handler(OperationalError)
     @app.exception_handler(InterfaceError)

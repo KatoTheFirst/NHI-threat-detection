@@ -77,7 +77,9 @@ class SessionOut(BaseModel):
 def login(request: Request, response: Response, body: LoginInput) -> SessionOut:
     settings = request.app.state.settings
     key = _token(settings)
-    if not hmac.compare_digest(body.token.get_secret_value().encode(), key):
+    # surrogatepass: JSON cho phép ký tự thay thế đơn lẻ, encode mặc định sẽ báo lỗi 500.
+    given = body.token.get_secret_value().encode("utf-8", "surrogatepass")
+    if not hmac.compare_digest(given, key):
         raise UnauthenticatedError()
     expires = str(int(time.time()) + SESSION_SECONDS)
     response.set_cookie(
