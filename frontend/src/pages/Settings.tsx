@@ -2,6 +2,7 @@ import { type FormEvent, useState } from "react";
 
 import { api, type BaselineSettings, type Collection, query, type Settings } from "../api";
 import { ErrorBox, Facts, Load, PageTitle, Panel, Time, useAction, useApi, useDataset } from "../ui";
+import { APP_MODES } from "../labels";
 import { CollectionPanel } from "./Overview";
 
 const FIELDS: [keyof BaselineSettings, string, string, number, number][] = [
@@ -21,7 +22,12 @@ export function SettingsPage() {
     <>
       <PageTitle title="Cài đặt" />
       <Load from={settings}>
-        {(data) => <Form key={data.revision} data={data} reload={settings.reload} />}
+        {(data) => (
+          <div className="stack">
+            <Problems data={data} />
+            <Form key={data.revision} data={data} reload={settings.reload} />
+          </div>
+        )}
       </Load>
       <Load from={collection}>{(data) => <CollectionPanel collection={data} />}</Load>
       {collection.data && collection.data.checkpoints.length > 0 && (
@@ -37,6 +43,27 @@ export function SettingsPage() {
         </Panel>
       )}
     </>
+  );
+}
+
+function Problems({ data }: { data: Settings }) {
+  return (
+    <Panel title={`Đang chạy ở ${APP_MODES[data.app_mode]}`}>
+      <p className="note">
+        Mỗi chế độ dùng một database riêng nên số liệu không trộn lẫn. Đổi bằng APP_MODE trong .env rồi khởi
+        động lại.
+      </p>
+      {data.problems.length > 0 && (
+        <div className="notice warn">
+          <strong>Cấu hình cần xem lại:</strong>
+          <ul className="plain">
+            {data.problems.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </Panel>
   );
 }
 

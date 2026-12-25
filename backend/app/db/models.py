@@ -778,11 +778,41 @@ class SystemSettings(Base):
     __table_args__ = (
         CheckConstraint("id = '00000000-0000-0000-0000-000000000001'", name="singleton"),
         CheckConstraint("collection_mode IN ('offline', 'aws')", name="collection_mode"),
+        CheckConstraint("app_mode IN ('demo', 'live')", name="app_mode"),
     )
     SINGLETON = uuid.UUID(int=1)
 
+    # Chế độ sở hữu database này, gán một lần khi khởi tạo.
+    app_mode: Mapped[str | None] = mapped_column(String(16))
     collection_mode: Mapped[str] = mapped_column(String(16))
     baseline: Mapped[dict]
     revision: Mapped[int]
     updated_by: Mapped[str | None] = mapped_column(String(128))
     updated_at: Mapped[datetime | None]
+
+
+class DetectionRun(DatasetScoped, Base):
+    """Một lần chạy Detection Engine. fingerprint tóm tắt đầu vào để biết khi nào cần chạy lại."""
+
+    __tablename__ = "detection_runs"
+    __table_args__ = (Index(None, "dataset_id", "started_at"),)
+
+    trigger: Mapped[str] = mapped_column(String(32))  # worker hoặc manual
+    status: Mapped[JobStatus] = mapped_column(str_enum(JobStatus, "status"))
+    fingerprint: Mapped[str] = mapped_column(Sha256)
+    started_at: Mapped[datetime]
+    finished_at: Mapped[datetime | None]
+    error_code: Mapped[str | None] = mapped_column(String(64))
+    summary: Mapped[dict]
+
+
+class WorkerStatus(Base):
+    """Nhịp gần nhất của mỗi worker, dùng cho health check và dashboard."""
+
+    __tablename__ = "worker_status"
+    id = None  # khóa chính là tên worker
+
+    name: Mapped[str] = mapped_column(String(32), primary_key=True)
+    beat_at: Mapped[datetime]
+    state: Mapped[str] = mapped_column(String(16))  # idle, running, paused, error
+    detail: Mapped[str | None] = mapped_column(String(128))

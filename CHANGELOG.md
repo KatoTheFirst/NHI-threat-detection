@@ -1,5 +1,15 @@
 # Nhật ký thay đổi
 
+## Phase 7 — Tích hợp hệ thống
+
+- Khởi động toàn bộ sản phẩm bằng một lệnh Compose, có health check và giới hạn dung lượng log cho mọi dịch vụ.
+- Thêm Demo Mode và AWS Live Mode với hai database tách biệt.
+- Thêm dịch vụ nền tự nhập tệp, tự phát hiện khi có dữ liệu mới, và dịch vụ thu thập AWS theo lịch có backoff.
+- Thêm kiểm tra cấu hình khi khởi động và lệnh check-config.
+- Dashboard hiện trạng thái xử lý nền, chế độ đang chạy và lần thu thập của từng sự kiện.
+- Thêm kiểm thử tích hợp trên stack thật và bốn hướng dẫn. Thêm migration 0007.
+- Dataset Synthetic nay chỉ tạo được ở Demo Mode.
+
 ## Phase 6 — Dashboard
 
 - Thêm giao diện React và TypeScript: tổng quan, danh tính, cảnh báo, hồ sơ nghiệp vụ, hồ sơ hành vi, cài đặt và xem log gốc.

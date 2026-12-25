@@ -29,7 +29,7 @@ from app.db.models import (
     InstanceProfileSnapshot,
     WorkloadSnapshot,
 )
-from app.detection.engine import DetectionEngine
+from app.detection.runs import run_detection
 from app.inventory import collect_inventory
 from app.repository import DatasetRepository, create_dataset
 
@@ -300,5 +300,5 @@ def load_demo(session: Session, name: str) -> dict[str, Any]:
         baselines.approve(repository, baseline, ACTOR, NORMALIZER_VERSION)
     profiles.suggest(repository, identities["legacy-sync"], NORMALIZER_VERSION)
     session.commit()
-    summary = DetectionEngine(session, dataset).run()
+    summary = run_detection(session, dataset, "demo")
     return {"dataset": name, "data_status": dataset.data_status, **summary}

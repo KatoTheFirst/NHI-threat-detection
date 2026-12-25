@@ -138,10 +138,9 @@ export function AlertsPage() {
           ) : (
             <>
               <strong>Chưa có cảnh báo</strong>
-              <span>Nếu vừa thu thập dữ liệu, hãy chạy lệnh phát hiện:</span>
-              <code className="command">
-                docker compose run --rm collector detect --dataset {dataset}
-              </code>
+              <span>
+                Dịch vụ nền tự phân tích khi có dữ liệu mới. Xem trạng thái xử lý ở trang Tổng quan.
+              </span>
             </>
           )
         }

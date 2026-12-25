@@ -24,7 +24,8 @@ test.beforeEach(async ({ page }) => {
 
 test("từ tổng quan tới log gốc của một cảnh báo", async ({ page }) => {
   await expect(page.getByText("không phải log AWS")).toBeVisible();
-  await expect(page.getByText("Dataset này chưa kết nối AWS.")).toBeVisible();
+  await expect(page.getByText("Không kết nối AWS.")).toBeVisible();
+  await expect(page.getByText("Dịch vụ xử lý nền không phản hồi.")).toHaveCount(0);
   await page.goto(at("alerts?priority=critical"));
   await page.getByRole("link", { name: "Nghi ngờ lạm dụng" }).first().click();
   await expect(page.getByRole("heading", { name: "Vì sao có cảnh báo này" })).toBeVisible();

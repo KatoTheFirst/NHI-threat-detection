@@ -1,27 +1,61 @@
 name: nhi-threat-detection
 
+# Khởi động toàn bộ: docker compose up --build -d --wait
+# Thêm thu thập AWS theo lịch: docker compose --profile aws up --build -d --wait
+
+x-service: &service
+  restart: unless-stopped
+  # Giữ tối đa khoảng 50 MB log cho mỗi dịch vụ.
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "5" }
+
+x-backend: &backend
+  build: { context: backend, target: runtime }
+
 x-backend-env: &backend-env
   APP_ENV: ${APP_ENV:-local}
+  APP_MODE: ${APP_MODE:-live}
+  DEMO_DATASET: ${DEMO_DATASET:-demo-synthetic}
   LOG_LEVEL: ${LOG_LEVEL:-INFO}
   POSTGRES_HOST: db
   POSTGRES_PORT: "5432"
   POSTGRES_DB: ${POSTGRES_DB:-nhi}
   POSTGRES_USER: ${POSTGRES_USER:-nhi}
   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-
-x-api-env: &api-env
   API_ADMIN_TOKEN: ${API_ADMIN_TOKEN:-}
-  API_ADMIN_REF: ${API_ADMIN_REF:-local-admin}
-  SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
-  # Chỉ để dashboard hiển thị cấu hình. Backend không có credential và không gọi AWS.
+
+# Không có bí mật ở đây. Dịch vụ nào không mount thư mục AWS thì không gọi được AWS.
+x-aws-env: &aws-env
   AWS_COLLECTION_ENABLED: ${AWS_COLLECTION_ENABLED:-false}
   AWS_EXPECTED_ACCOUNT_ID: ${AWS_EXPECTED_ACCOUNT_ID:-}
   AWS_REGIONS: ${AWS_REGIONS:-}
+  AWS_DATASET: ${AWS_DATASET:-sandbox}
   CLOUDTRAIL_BUCKET: ${CLOUDTRAIL_BUCKET:-}
+  CLOUDTRAIL_BUCKET_REGION: ${CLOUDTRAIL_BUCKET_REGION:-}
+  CLOUDTRAIL_PREFIX: ${CLOUDTRAIL_PREFIX:-}
   CLOUDTRAIL_ORGANIZATION_ID: ${CLOUDTRAIL_ORGANIZATION_ID:-}
+  CLOUDTRAIL_SINCE: ${CLOUDTRAIL_SINCE:-}
+  COLLECT_INTERVAL_SECONDS: ${COLLECT_INTERVAL_SECONDS:-900}
+  INVENTORY_INTERVAL_SECONDS: ${INVENTORY_INTERVAL_SECONDS:-21600}
+
+x-aws-session: &aws-session
+  HOME: /home/app
+  AWS_PROFILE: ${AWS_PROFILE:-default}
+
+x-aws-config: &aws-config
+  type: bind
+  source: ${AWS_CONFIG_DIR:-~/.aws}
+  target: /home/app/.aws
+  read_only: true
+  bind: { create_host_path: false }
+
+x-after-migrate: &after-migrate
+  migrate: { condition: service_completed_successfully }
 
 services:
   db:
+    <<: *service
     image: postgres:17.12-bookworm
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-nhi}
@@ -38,21 +72,25 @@ services:
       timeout: 3s
       retries: 30
 
+  # Tạo database của chế độ, chạy migration, nạp dữ liệu demo ở Demo Mode, rồi thoát.
   migrate:
-    build: { context: backend, target: runtime }
-    command: ["alembic", "upgrade", "head"]
-    environment: *backend-env
+    <<: [*backend, *service]
+    restart: "no"
+    command: ["python", "-m", "app.bootstrap"]
+    environment:
+      <<: [*backend-env, *aws-env]
     depends_on:
       db: { condition: service_healthy }
 
   backend:
-    build: { context: backend, target: runtime }
+    <<: [*backend, *service]
     environment:
-      <<: [*backend-env, *api-env]
+      <<: [*backend-env, *aws-env]
+      API_ADMIN_REF: ${API_ADMIN_REF:-local-admin}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
-    depends_on:
-      migrate: { condition: service_completed_successfully }
+    depends_on: *after-migrate
     healthcheck:
       test:
         - CMD
@@ -63,8 +101,42 @@ services:
       timeout: 5s
       retries: 12
 
+  # Nhập tệp trong private/inbox và chạy phát hiện khi có dữ liệu mới. Không có credential AWS.
+  worker:
+    <<: [*backend, *service]
+    command: ["python", "-m", "app.worker", "processor"]
+    environment:
+      <<: *backend-env
+      INBOX_DIR: /inbox
+      WORKER_INTERVAL_SECONDS: ${WORKER_INTERVAL_SECONDS:-15}
+    volumes:
+      - ${INBOX_PATH:-./private/inbox}:/inbox:ro
+    depends_on: *after-migrate
+    stop_grace_period: 60s
+    healthcheck: &worker-health
+      test: ["CMD", "python", "-m", "app.worker", "processor", "--health"]
+      interval: 15s
+      timeout: 10s
+      retries: 4
+      start_period: 20s
+
+  # Đọc AWS theo lịch, chỉ ở Live Mode. Đọc profile trên máy chủ qua mount chỉ đọc.
+  aws-worker:
+    <<: [*backend, *service]
+    profiles: [aws]
+    command: ["python", "-m", "app.worker", "collector"]
+    environment:
+      <<: [*backend-env, *aws-env, *aws-session]
+    volumes: [*aws-config]
+    depends_on: *after-migrate
+    stop_grace_period: 60s
+    healthcheck:
+      <<: *worker-health
+      test: ["CMD", "python", "-m", "app.worker", "collector", "--health"]
+
   # Dashboard và API dùng chung một origin. Chỉ nghe trên máy cục bộ.
   frontend:
+    <<: *service
     build: { context: frontend }
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-8088}:8080"
@@ -76,46 +148,31 @@ services:
       timeout: 5s
       retries: 12
 
-  # Import tệp và xem trạng thái. Không có quyền truy cập credential AWS.
+  # Lệnh thủ công không cần AWS: docker compose run --rm collector --help
   collector:
-    profiles: [collector]
-    build: { context: backend, target: runtime }
-    entrypoint: ["python", "-m", "app.cli"]
-    command: ["--help"]
-    environment: *backend-env
-    volumes:
-      - ./private/cloudtrail:/import:ro
-      - ./private/profiles:/profiles:ro
-    depends_on:
-      migrate: { condition: service_completed_successfully }
-
-  # Gọi AWS. Đọc profile trên máy chủ qua mount chỉ đọc, xem docs/AWS_SETUP.md.
-  collector-aws:
-    profiles: [collector]
-    build: { context: backend, target: runtime }
+    <<: *backend
+    profiles: [tools]
     entrypoint: ["python", "-m", "app.cli"]
     command: ["--help"]
     environment:
-      <<: *backend-env
-      HOME: /home/app
-      AWS_COLLECTION_ENABLED: ${AWS_COLLECTION_ENABLED:-false}
-      AWS_PROFILE: ${AWS_PROFILE:-default}
-      AWS_EXPECTED_ACCOUNT_ID: ${AWS_EXPECTED_ACCOUNT_ID:-}
-      AWS_REGIONS: ${AWS_REGIONS:-}
-      CLOUDTRAIL_BUCKET: ${CLOUDTRAIL_BUCKET:-}
-      CLOUDTRAIL_BUCKET_REGION: ${CLOUDTRAIL_BUCKET_REGION:-}
-      CLOUDTRAIL_PREFIX: ${CLOUDTRAIL_PREFIX:-}
-      CLOUDTRAIL_ORGANIZATION_ID: ${CLOUDTRAIL_ORGANIZATION_ID:-}
+      <<: [*backend-env, *aws-env]
     volumes:
-      - type: bind
-        source: ${AWS_CONFIG_DIR:-~/.aws}
-        target: /home/app/.aws
-        read_only: true
-        bind: { create_host_path: false }
-    depends_on:
-      migrate: { condition: service_completed_successfully }
+      - ./private/cloudtrail:/import:ro
+      - ./private/profiles:/profiles:ro
+    depends_on: *after-migrate
 
-  # Chỉ chạy khi gọi: docker compose run --rm test
+  # Lệnh thủ công có gọi AWS, xem docs/AWS_SETUP.md.
+  collector-aws:
+    <<: *backend
+    profiles: [tools]
+    entrypoint: ["python", "-m", "app.cli"]
+    command: ["--help"]
+    environment:
+      <<: [*backend-env, *aws-env, *aws-session]
+    volumes: [*aws-config]
+    depends_on: *after-migrate
+
+  # Kiểm thử backend: docker compose run --build --rm test
   test:
     profiles: [test]
     build: { context: backend, target: test }

@@ -1,6 +1,6 @@
 # Kiến trúc dự kiến
 
-Một backend Python chia module, một tiến trình worker theo lô dùng chung mã nghiệp vụ, một API FastAPI và một PostgreSQL. Cách này cho phép kiểm thử từng bước bằng đầu vào cố định và dùng giao dịch cục bộ. React chỉ gọi API. Experimental Lab chạy tách biệt. Phần đã có nằm ở mục [Phase 1](#đã-triển-khai-ở-phase-1), [Phase 2](#đã-triển-khai-ở-phase-2), [Phase 3](#đã-triển-khai-ở-phase-3), [Phase 4](#đã-triển-khai-ở-phase-4), [Phase 5](#đã-triển-khai-ở-phase-5) và [Phase 6](#đã-triển-khai-ở-phase-6).
+Một backend Python chia module, một tiến trình worker theo lô dùng chung mã nghiệp vụ, một API FastAPI và một PostgreSQL. Cách này cho phép kiểm thử từng bước bằng đầu vào cố định và dùng giao dịch cục bộ. React chỉ gọi API. Experimental Lab chạy tách biệt. Phần đã có nằm ở mục [Phase 1](#đã-triển-khai-ở-phase-1), [Phase 2](#đã-triển-khai-ở-phase-2), [Phase 3](#đã-triển-khai-ở-phase-3), [Phase 4](#đã-triển-khai-ở-phase-4), [Phase 5](#đã-triển-khai-ở-phase-5), [Phase 6](#đã-triển-khai-ở-phase-6) và [Phase 7](#đã-triển-khai-ở-phase-7).
 
 ## Luồng dữ liệu và trách nhiệm
 
@@ -162,6 +162,28 @@ API mới dưới `/api/v1`:
 | GET, PUT /settings | Cài đặt, thông tin kết nối đã che |
 
 GET /identities có thêm tìm kiếm và bộ lọc, GET /alerts có thêm order=priority.
+
+### Đã triển khai ở Phase 7
+
+```mermaid
+flowchart LR
+  F[Tệp trong inbox] --> W[worker]
+  A[AWS sandbox] -->|chỉ đọc| C[aws-worker]
+  C --> DB[(PostgreSQL của chế độ)]
+  W <--> DB
+  B[backend] <--> DB
+  D[Dashboard] <--> N[nginx] <--> B
+```
+
+- **Hai chế độ, hai database.** APP_MODE chọn database: POSTGRES_DB cho live, thêm hậu tố `_demo` cho demo. Database ghi nhớ chế độ của mình (system_settings.app_mode). Tạo dataset sai loại hoặc mở database sai chế độ đều bị từ chối.
+- **bootstrap** chạy một lần mỗi khi khởi động: tạo database, migration, gán chế độ, nạp dữ liệu demo nếu cần. Các dịch vụ khác chờ bước này xong.
+- **worker** nhập tệp trong inbox và chạy Detection Engine. detection_runs lưu fingerprint của mọi đầu vào (số sự kiện, policy, hồ sơ, baseline, phiên bản quy tắc, ngày UTC). Fingerprint không đổi thì không chạy lại.
+- **aws-worker** chỉ thu thập, không phân tích. Tách riêng để credential không có mặt ở nơi xử lý nội dung log.
+- **Độ bền.** Mỗi vai trò worker chỉ có một tiến trình hoạt động nhờ advisory lock. Lỗi của một dataset không chặn dataset khác. Mất database thì chờ và thử lại. Job bị ngắt giữa chừng được đóng với mã interrupted.
+- **Health check.** Worker ghi nhịp vào worker_status. Docker và dashboard cùng đọc nhịp này, quá 10 phút là không phản hồi.
+- **Provenance.** Từ cảnh báo truy được tín hiệu, sự kiện chuẩn hóa kèm phiên bản, bản ghi gốc kèm SHA-256 và vị trí trong tệp, rồi tới lần thu thập.
+
+Migration 0007 thêm detection_runs, worker_status và system_settings.app_mode. Không dùng message queue: một PostgreSQL và vòng lặp định kỳ đủ cho quy mô MVP.
 
 ## Hợp đồng HTTP dự kiến
 

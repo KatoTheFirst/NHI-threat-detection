@@ -29,12 +29,12 @@ def alembic_config(url: URL) -> Config:
 
 @pytest.fixture(scope="session")
 def make_database() -> Callable:
-    server = Settings()
+    server = Settings().model_copy(update={"app_mode": "live"})
 
     @contextmanager
     def make() -> Iterator[Settings]:
         name = f"nhi_test_{uuid.uuid4().hex}"
-        admin = build_engine(server.database_url).execution_options(isolation_level="AUTOCOMMIT")
+        admin = build_engine(server.maintenance_url).execution_options(isolation_level="AUTOCOMMIT")
         try:
             with admin.connect() as connection:
                 connection.execute(text(f"CREATE DATABASE {name}"))

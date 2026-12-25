@@ -1,11 +1,12 @@
-import { useEffect } from "react";
+import { type ReactNode, useEffect } from "react";
 import { Link } from "react-router";
 
 import type { AlertStatus, Collection, Overview } from "../api";
 import { query } from "../api";
 import { EventHistory } from "../charts";
-import { CLASSIFICATIONS, COVERAGE, JOB_SOURCES, JOB_STATUS, STATUSES } from "../labels";
+import { CLASSIFICATIONS, COVERAGE, JOB_SOURCES, JOB_STATUS, STATUSES, WORKER_STATES, WORKERS } from "../labels";
 import {
+  Facts,
   IdentityLink,
   Load,
   number,
@@ -169,8 +170,9 @@ function Bars({ rows }: { rows: { key: string; label: string; value: number; to:
 
 export function CollectionPanel({ collection }: { collection: Collection }) {
   return (
-    <Panel title="Trạng thái thu thập">
+    <Panel title="Thu thập và xử lý">
       <AwsNotice collection={collection} />
+      <Processing data={collection.processing} />
       {collection.jobs.length === 0 ? (
         <div className="state empty">
           <strong>Chưa có lần thu thập nào</strong>
@@ -214,7 +216,57 @@ export function CollectionPanel({ collection }: { collection: Collection }) {
   );
 }
 
+function Processing({ data }: { data: Collection["processing"] }) {
+  const processor = data.workers.find((worker) => worker.name === "processor");
+  return (
+    <>
+      {!processor?.alive && (
+        <p className="notice warn">
+          <strong>Dịch vụ xử lý nền không phản hồi.</strong> Dữ liệu mới sẽ chưa được phân tích. Kiểm tra
+          bằng lệnh docker compose ps.
+        </p>
+      )}
+      <Facts
+        items={[
+          ...data.workers.map(
+            (worker) =>
+              [
+                WORKERS[worker.name] ?? worker.name,
+                <>
+                  <Tag tone={!worker.alive || worker.state === "error" ? "bad" : "good"}>
+                    {worker.alive ? (WORKER_STATES[worker.state] ?? worker.state) : "Không phản hồi"}
+                  </Tag>{" "}
+                  <span className="note">
+                    nhịp gần nhất <Time value={worker.beat_at} />
+                  </span>
+                </>,
+              ] as [string, ReactNode],
+          ),
+          [
+            "Lần phát hiện gần nhất",
+            data.last_run ? (
+              <>
+                {JOB_STATUS[data.last_run.status]} <Time value={data.last_run.finished_at} />
+                {data.pending && " Có dữ liệu mới đang chờ xử lý."}
+              </>
+            ) : (
+              "Chưa chạy"
+            ),
+          ],
+        ]}
+      />
+    </>
+  );
+}
+
 function AwsNotice({ collection }: { collection: Collection }) {
+  if (collection.app_mode === "demo") {
+    return (
+      <p className="notice">
+        <strong>Demo Mode.</strong> Chỉ có dữ liệu Synthetic, nằm trong database riêng. Không kết nối AWS.
+      </p>
+    );
+  }
   if (collection.aws_connected_at) {
     return (
       <p className="notice">

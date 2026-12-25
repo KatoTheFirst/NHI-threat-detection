@@ -11,6 +11,8 @@ let calls: { method: string; path: string; body: unknown; headers: Record<string
 
 const DATASET = { name: "demo", mode: "synthetic", created_at: "2026-01-01T00:00:00Z" };
 const COLLECTION = {
+  app_mode: "live",
+  processing: { workers: [], last_run: null, pending: false },
   aws_enabled_in_env: false,
   aws_active: false,
   aws_connected_at: null,
@@ -102,6 +104,7 @@ test("tổng quan rỗng nói rõ chưa kết nối AWS và nhãn Synthetic", as
   open("/d/demo/overview");
   expect(await screen.findByText("Dataset này chưa kết nối AWS.")).toBeTruthy();
   expect(screen.getByText("Synthetic")).toBeTruthy();
+  expect(screen.getByText("Dịch vụ xử lý nền không phản hồi.")).toBeTruthy();
   expect(screen.getByText("Chưa có sự kiện nào")).toBeTruthy();
   expect(screen.getByText(/không chứng minh hệ thống an toàn/)).toBeTruthy();
 });
@@ -211,7 +214,7 @@ test("cài đặt không có ô nhập khóa AWS", async () => {
   };
   replies["GET /settings"] = {
     body: {
-      collection_mode: "aws", aws_enabled_in_env: false, aws_active: false, baseline,
+      app_mode: "live", problems: ["API: thiếu"], collection_mode: "aws", aws_enabled_in_env: false, aws_active: false, baseline,
       baseline_defaults: baseline, revision: 1, updated_by: null, updated_at: null,
       connection: { account: "********3333", regions: [], cloudtrail_bucket_configured: false, organization_trail: false },
     },
@@ -219,6 +222,7 @@ test("cài đặt không có ô nhập khóa AWS", async () => {
   replies["GET /collection"] = { body: COLLECTION };
   const view = open("/d/demo/settings");
   expect(await screen.findByText("********3333")).toBeTruthy();
+  expect(screen.getByText("API: thiếu")).toBeTruthy();
   const main = within(view.container.querySelector("main")!);
   expect(main.queryByLabelText(/key|khóa|secret/i)).toBeNull();
   expect(view.container.querySelector('input[type="password"], input[type="text"]')).toBeNull();

@@ -1,8 +1,8 @@
-# Kết nối AWS account và bật CloudTrail
+# Hướng dẫn kết nối AWS (AWS Live Mode)
 
 Chỉ dùng account sandbox được chủ dự án cho phép. Các bước tạo trail và bucket **phát sinh chi phí**, cần chủ dự án duyệt trước. Người vận hành lab tạo tài nguyên bằng quyền riêng. Bộ thu thập chỉ có quyền đọc.
 
-Quy trình này viết theo tài liệu AWS. Trên sandbox mới chạy thử bước 3 và lệnh inventory ở bước 4. Bước 1, bước 2 và cloudtrail-s3 chưa được chạy.
+Quy trình này viết theo tài liệu AWS. Trên sandbox mới chạy thử bước 3 và lệnh inventory thủ công. Bước 1, bước 2, cloudtrail-s3 và lịch tự động với AWS thật chưa được chạy.
 
 Thay các giá trị trong ngoặc nhọn. Không ghi giá trị thật vào Git.
 
@@ -103,17 +103,35 @@ Bỏ `<PREFIX/>` nếu trail không có prefix. Với organization trail, chèn 
 | AWS_REGIONS | Các Region cần đọc, cách nhau bằng dấu phẩy. Thêm us-east-1 vì sự kiện IAM được ghi ở đó [17] |
 | CLOUDTRAIL_BUCKET, CLOUDTRAIL_BUCKET_REGION | Bucket log và Region của nó |
 | CLOUDTRAIL_PREFIX, CLOUDTRAIL_ORGANIZATION_ID | Để trống nếu không dùng |
+| CLOUDTRAIL_SINCE | Ngày đầu tiên cần đọc, YYYY-MM-DD. Bắt buộc khi có bucket |
+| AWS_DATASET | Dataset nhận dữ liệu, mặc định `sandbox` |
+
+4. Giữ `APP_MODE=live`. Demo Mode không gọi AWS.
+5. Kiểm tra cấu hình, lệnh này không gọi AWS: `docker compose run --build --rm collector check-config`.
 
 ## 4. Thu thập
+
+### Theo lịch
+
+```sh
+docker compose --profile aws up --build -d --wait
+```
+
+Dịch vụ `aws-worker` chụp IAM và EC2 mỗi 6 giờ, đọc log mới trong bucket mỗi 15 phút. Đổi bằng `INVENTORY_INTERVAL_SECONDS` và `COLLECT_INTERVAL_SECONDS`. Lịch lưu trong database, nên khởi động lại không gọi AWS sớm hơn. Khi AWS lỗi, dịch vụ thử lại sau 1, 2, 4 phút rồi thưa dần, và mỗi lần lỗi hiện trên dashboard kèm mã lỗi.
+
+Để dừng gọi AWS: chọn "Ngoại tuyến" ở trang Cài đặt, hoặc chạy `docker compose stop aws-worker`.
+
+### Thủ công
 
 ```sh
 docker compose run --build --rm collector-aws inventory --dataset sandbox
 docker compose run --rm collector-aws cloudtrail-s3 --dataset sandbox --since <YYYY-MM-DD>
-docker compose run --rm collector status --dataset sandbox
 ```
 
-- Lần đầu cần `--since`. Các lần sau tiếp tục từ checkpoint và lùi hai ngày để nhận tệp đến muộn. Đổi bằng `--lookback-days`.
-- Chạy định kỳ: thêm `--every 900` để lặp mỗi 15 phút. Dừng bằng Ctrl+C.
+### Cần biết
+
+- Mỗi lần đọc S3 tiếp tục từ checkpoint và lùi hai ngày để nhận tệp đến muộn. Tệp đã xử lý không đọc lại.
+- Chỉ `aws-worker` và `collector-aws` thấy thư mục AWS. Backend, dashboard và dịch vụ phân tích không có credential.
 - Dataset luôn là `unknown`. Dữ liệu chỉ được gọi là AWS-Verified sau khi đối chiếu với bản ghi sandbox và lưu tham chiếu kiểm chứng.
 - Container đọc thư mục `~/.aws` qua mount chỉ đọc nên không ghi được token mới. Khi phiên đăng nhập hết hạn, đăng nhập lại trên máy rồi chạy lại. Trên Linux, tài khoản `app` trong container cần quyền đọc thư mục đó.
 
@@ -123,7 +141,8 @@ docker compose run --rm collector status --dataset sandbox
 | --- | --- |
 | configuration_error | Thiếu biến ở bước 3, sai account hoặc đang dùng root |
 | AccessDenied, UnauthorizedOperation | Thiếu quyền ở bước 2. Với S3, kiểm tra prefix và khóa KMS |
-| ExpiredToken, UnauthorizedSSOTokenError | Đăng nhập lại |
+| ExpiredToken, UnauthorizedSSOTokenError và các lỗi đăng nhập khác | Đăng nhập lại trên máy. `aws-worker` tự thử lại, không cần khởi động lại |
+| ProfileNotFound, NoCredentialsError | Sai `AWS_PROFILE`, hoặc `AWS_CONFIG_DIR` không trỏ tới thư mục chứa profile |
 | Không có sự kiện mới | Kiểm tra prefix, Region và selector. Không suy ra là không có hoạt động |
 | inserted_by_category không có Data | Data events có thể chưa bật hoặc chưa có thao tác nào |
 

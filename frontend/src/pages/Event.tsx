@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router";
 
 import { type EventItem, type Outcome, query } from "../api";
-import { note, OUTCOMES } from "../labels";
+import { JOB_SOURCES, note, OUTCOMES } from "../labels";
 import {
   Arn,
   Facts,
@@ -115,6 +115,16 @@ export function EventPage() {
             >
               <Facts
                 items={[
+                  [
+                    "Lần thu thập",
+                    data.collection_job && (
+                      <>
+                        {JOB_SOURCES[data.collection_job.source] ?? data.collection_job.source},{" "}
+                        <Time value={data.collection_job.started_at} />
+                      </>
+                    ),
+                  ],
+                  ["Phiên bản chuẩn hóa", data.normalizer_version],
                   ["Nguồn", <Arn key="ref" value={data.source_ref} />],
                   ["SHA-256", <Arn key="sha" value={data.payload_sha256} />],
                 ]}

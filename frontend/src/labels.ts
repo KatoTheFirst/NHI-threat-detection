@@ -55,6 +55,17 @@ export const JOB_SOURCES: Record<string, string> = {
   cloudtrail_s3: "CloudTrail từ S3",
   cloudtrail_file: "CloudTrail từ tệp",
 };
+export const APP_MODES = { live: "AWS Live Mode", demo: "Demo Mode" };
+export const WORKERS: Record<string, string> = {
+  processor: "Xử lý dữ liệu và phát hiện",
+  collector: "Thu thập AWS theo lịch",
+};
+export const WORKER_STATES: Record<string, string> = {
+  idle: "Đang chờ dữ liệu mới",
+  running: "Đang xử lý",
+  paused: "Tạm dừng, thu thập AWS đang tắt",
+  error: "Có lỗi, đang thử lại",
+};
 export const COVERAGE: Record<string, string> = {
   complete: "Đầy đủ",
   partial: "Thiếu một phần",

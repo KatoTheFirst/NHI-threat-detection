@@ -24,7 +24,14 @@ export interface Job {
   conflict_count: number;
   rejected_count: number;
 }
+export type AppMode = "live" | "demo";
 export interface Collection {
+  app_mode: AppMode;
+  processing: {
+    workers: { name: string; alive: boolean; state: string; detail: string | null; beat_at: string }[];
+    last_run: { status: string; error_code: string | null; started_at: string; finished_at: string | null } | null;
+    pending: boolean;
+  };
   aws_enabled_in_env: boolean;
   aws_active: boolean;
   aws_connected_at: string | null;
@@ -180,6 +187,8 @@ export interface EventItem {
   data_source: string;
   source_ref: string;
   payload_sha256: string;
+  normalizer_version?: string;
+  collection_job?: { id: string; source: string; started_at: string | null } | null;
   payload?: unknown;
 }
 export interface Explained {
@@ -291,6 +300,8 @@ export interface BaselineSettings {
   stale_after_days: number;
 }
 export interface Settings {
+  app_mode: AppMode;
+  problems: string[];
   collection_mode: "offline" | "aws";
   aws_enabled_in_env: boolean;
   aws_active: boolean;

@@ -18,11 +18,13 @@ from app.db.models import (
     Workload,
     WorkloadSnapshot,
 )
+from app.modes import require_allowed
 
 
 def create_dataset(
     session: Session, name: str, data_status: DataStatus, verification_ref: str | None = None
 ) -> Dataset:
+    require_allowed(session, data_status)
     dataset = Dataset(name=name, data_status=data_status, verification_ref=verification_ref)
     session.add(dataset)
     session.flush()

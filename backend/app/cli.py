@@ -11,35 +11,24 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from app import collection
 from app.analysis.profiles import import_profile, parse_profile
 from app.analysis.service import ALL_CATEGORIES, analyze_dataset
 from app.analysis.signal_store import list_signals
-from app.aws.access import AwsAccess, open_access
-from app.cloudtrail.collector import TrailLocation, collect_from_s3, import_files
+from app.cloudtrail.collector import import_files
 from app.cloudtrail.normalizer import NORMALIZER_VERSION
-from app.core.config import Settings, get_settings
-from app.core.errors import AppError, ConfigurationError, InvalidInputError, NotFoundError
+from app.core.config import Settings
+from app.core.errors import AppError, InvalidInputError, NotFoundError
 from app.core.logging import configure_logging
+from app.core.validation import config_problems, settings_or_exit
 from app.db.models import Alert, CollectionCheckpoint, CollectionJob, Dataset, DataStatus, JobStatus
 from app.db.session import build_engine, build_session_factory
 from app.demo import load_demo
-from app.detection.engine import DetectionEngine
-from app.inventory import collect_inventory
-from app.repository import DatasetRepository, create_dataset
-from app.runtime_settings import aws_allowed
+from app.detection.runs import run_detection
+from app.modes import IMPORT_STATUS
+from app.repository import DatasetRepository
 
 IMPORTABLE = (DataStatus.UNKNOWN, DataStatus.SYNTHETIC, DataStatus.SIMULATED)
-
-
-def open_dataset(session: Session, name: str, status: DataStatus) -> Dataset:
-    """Tạo dataset nếu chưa có. Không trộn dữ liệu khác trạng thái vào cùng dataset."""
-    dataset = session.scalar(select(Dataset).where(Dataset.name == name))
-    if dataset is None:
-        dataset = create_dataset(session, name, status)
-        session.commit()
-    if dataset.data_status is not status:
-        raise ConfigurationError(f"Dataset is {dataset.data_status}, expected {status}")
-    return dataset
 
 
 def job_report(job: CollectionJob) -> dict:
@@ -62,39 +51,17 @@ def job_report(job: CollectionJob) -> dict:
     }
 
 
-def _open_aws(session: Session, settings: Settings) -> AwsAccess:
-    if settings.aws_collection_enabled and not aws_allowed(session, settings):
-        raise ConfigurationError("AWS collection is set to offline in the dashboard settings")
-    return open_access(settings)
-
-
 def run_inventory(session: Session, settings: Settings, args: argparse.Namespace) -> CollectionJob:
-    access = _open_aws(session, settings)
-    dataset = open_dataset(session, args.dataset, DataStatus.UNKNOWN)
-    return collect_inventory(
-        session, dataset, access.client, access.partition, settings.region_list
-    )
+    return collection.inventory(session, settings, args.dataset)
 
 
 def run_s3(session: Session, settings: Settings, args: argparse.Namespace) -> CollectionJob:
-    if not settings.cloudtrail_bucket:
-        raise ConfigurationError("CLOUDTRAIL_BUCKET is required")
-    access = _open_aws(session, settings)
-    dataset = open_dataset(session, args.dataset, DataStatus.UNKNOWN)
-    location = TrailLocation(
-        settings.cloudtrail_bucket,
-        access.account_id,
-        settings.cloudtrail_prefix,
-        settings.cloudtrail_organization_id,
-    )
-    client = access.client("s3", settings.cloudtrail_bucket_region)
-    return collect_from_s3(
-        session, dataset, client, location, settings.region_list, args.since, args.lookback_days
-    )
+    return collection.cloudtrail(session, settings, args.dataset, args.since, args.lookback_days)
 
 
 def run_import(session: Session, settings: Settings, args: argparse.Namespace) -> CollectionJob:
-    dataset = open_dataset(session, args.dataset, DataStatus(args.data_status))
+    chosen = DataStatus(args.data_status) if args.data_status else IMPORT_STATUS[settings.app_mode]
+    dataset = collection.open_dataset(session, args.dataset, chosen)
     return import_files(session, dataset, args.paths)
 
 
@@ -126,7 +93,7 @@ def analyze(session: Session, args: argparse.Namespace) -> dict:
 
 
 def detect(session: Session, args: argparse.Namespace) -> dict:
-    return DetectionEngine(session, _existing_dataset(session, args.dataset)).run()
+    return run_detection(session, _existing_dataset(session, args.dataset), "manual")
 
 
 def show_alerts(session: Session, args: argparse.Namespace) -> dict:
@@ -238,8 +205,11 @@ def build_parser() -> argparse.ArgumentParser:
     files = command("cloudtrail-file", "Import tệp CloudTrail JSON hoặc JSON.GZ", run_import)
     files.add_argument("paths", nargs="+", type=Path)
     files.add_argument(
-        "--data-status", choices=[item.value for item in IMPORTABLE], default="unknown"
+        "--data-status",
+        choices=[item.value for item in IMPORTABLE],
+        help="Mặc định: unknown ở Live Mode, synthetic ở Demo Mode",
     )
+    commands.add_parser("check-config", help="Kiểm tra cấu hình, không gọi AWS")
     status = command("status", "Xem checkpoint và các lần thu thập gần nhất")
     status.set_defaults(show=show_status)
     profile = command("profile-import", "Nhập hồ sơ nghiệp vụ YAML hoặc JSON thành bản nháp")
@@ -282,7 +252,11 @@ def _run_once(factory: sessionmaker[Session], settings: Settings, args) -> int:
 def main(argv: list[str] | None = None, settings: Settings | None = None) -> int:
     """Mã thoát: 0 đạt, 1 có phần lỗi (xem báo cáo), 2 không chạy được."""
     args = build_parser().parse_args(argv)
-    settings = settings or get_settings()
+    settings = settings or settings_or_exit()
+    if args.command == "check-config":
+        problems = config_problems(settings)
+        print("\n".join(map(str, problems)) or "ok")
+        return 1 if any(problem.level == "error" for problem in problems) else 0
     configure_logging(settings.log_level, sys.stderr)  # stdout chỉ chứa báo cáo
     engine = build_engine(settings.database_url)
     factory = build_session_factory(engine)

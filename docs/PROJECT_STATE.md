@@ -1,26 +1,48 @@
 # Trạng thái dự án
 
-## Phase 6 — Hoàn thành, dùng trên máy cục bộ
+## Phase 7 — Hoàn thành tích hợp, dùng trên máy cục bộ
 
-- Đã có dashboard React gọi API thật: tổng quan, danh tính, cảnh báo, hồ sơ nghiệp vụ, hồ sơ hành vi, cài đặt và xem log gốc. Cách dùng và kịch bản trình diễn nằm trong [hướng dẫn dashboard](DASHBOARD.md), thiết kế ở [kiến trúc](ARCHITECTURE.md#đã-triển-khai-ở-phase-6).
-- Lệnh demo tạo dataset Synthetic chạy qua pipeline thật. Giao diện luôn hiện nhãn nguồn dữ liệu.
-- Phase 6 không gọi AWS và không tạo tài nguyên nào.
-- Chưa có dữ liệu AWS-Verified hoặc kết quả thực nghiệm. Các điều kiện và tham số chưa được đánh giá trên dữ liệu thật.
+Toàn bộ sản phẩm khởi động bằng `docker compose up --build -d --wait`. Một tệp CloudTrail thả vào inbox tự đi hết luồng tới cảnh báo trên dashboard. Thiết kế nằm ở [kiến trúc](ARCHITECTURE.md#đã-triển-khai-ở-phase-7).
 
-### Đã kiểm tra ngày 2026-12-25
+## Chức năng đã hoạt động
 
-- Backend: 457 ca Pytest đạt trên PostgreSQL 17.12 và Python 3.12.16. Ruff đạt.
-- Giao diện: 10 ca Vitest, 12 ca Playwright trên Microsoft Edge với stack Compose thật, TypeScript, ESLint và build đạt.
-- Luồng đã kiểm thử trên trình duyệt: từ tổng quan tới log gốc, xử lý cảnh báo, tạo và duyệt hồ sơ, xem baseline, đổi cài đặt, mất kết nối backend, đăng xuất. Mười trang không tràn ngang ở 390, 820 và 1360 px.
-- Chưa kiểm thử trên Firefox, Safari, điện thoại thật và trình đọc màn hình. Chưa có CI.
+Cột cuối cho biết chức năng đã được chạy với loại dữ liệu nào. "Synthetic" là dữ liệu tự tạo hoặc phản hồi AWS mô phỏng, không phải bằng chứng trên AWS thật.
 
-## Kiểm chứng chỉ đọc trên sandbox (2026-12-25)
+| Chức năng | Đã chạy với |
+| --- | --- |
+| Chụp IAM role, trust policy, managed policy | AWS sandbox bằng lệnh thủ công, Synthetic |
+| Gọi DescribeInstances nhiều Region | AWS sandbox, không có instance nào. Synthetic |
+| Inline policy, boundary, instance profile, liên kết EC2 với role | Chỉ Synthetic |
+| Nhập CloudTrail từ tệp và inbox, chống trùng, che bí mật | Chỉ Synthetic |
+| Đọc CloudTrail từ S3, checkpoint, tệp đến muộn | Chỉ Synthetic |
+| Thu thập AWS theo lịch, backoff, báo lỗi khi AWS không khả dụng | Chỉ Synthetic, và trường hợp thiếu AWS profile |
+| Chuẩn hóa, liên kết role và phiên STS | Chỉ Synthetic |
+| Phân tích quyền khai báo | Policy của 3 service-linked role trong sandbox, Synthetic |
+| Hồ sơ nghiệp vụ, baseline, tính mới, tần suất | Chỉ Synthetic |
+| Tương quan, phân loại, cảnh báo, sự cố, xử lý cảnh báo | Chỉ Synthetic |
+| Phát hiện tự động khi có dữ liệu mới | Chỉ Synthetic |
+| Dashboard, đăng nhập, cài đặt | Microsoft Edge |
+| Demo Mode và AWS Live Mode tách database | Kiểm thử tích hợp |
 
-- Đạt: đăng nhập bằng aws login qua mount chỉ đọc, GetCallerIdentity, GetAccountAuthorizationDetails, DescribeInstances ở ap-southeast-1 và us-east-1. Dataset chụp được có trạng thái unknown vì chưa đối chiếu độc lập.
-- Sandbox chỉ có 3 service-linked role, chưa có EC2, instance profile, inline policy hay boundary. Các phần đó và CloudTrail **chưa được kiểm chứng với dữ liệu thật**.
+Chưa có: phân quyền nhiều người dùng, HTTPS, tự xóa dữ liệu cũ, gửi thông báo ra ngoài. Tự động khắc phục nằm ngoài phạm vi MVP.
 
-### Còn cần kiểm chứng
+**Chưa có dữ liệu AWS-Verified hoặc kết quả thực nghiệm.** Các điều kiện và tham số phát hiện chưa được đánh giá trên dữ liệu thật.
 
+## Đã kiểm tra ngày 2026-12-25
+
+- **Tích hợp.** `scripts/integration_test.py --browser` đạt trên stack Compose thật: khởi động từ môi trường sạch, nhập log, tạo hồ sơ, dựng baseline, sinh cảnh báo, truy ngược tới bản ghi gốc, hiển thị trên trình duyệt, nhập lại không trùng, khởi động lại giữ nguyên dữ liệu, AWS không khả dụng, chuyển qua lại hai chế độ.
+- **Backend.** 486 ca Pytest đạt trên PostgreSQL 17.12 và Python 3.12.16. Ruff đạt.
+- **Giao diện.** 10 ca Vitest, 12 ca Playwright ở Demo Mode, TypeScript, ESLint và build đạt.
+- **Vận hành.** Đã chạy thử sao lưu và phục hồi trên database demo. Dashboard vẫn dùng được sau khi backend khởi động lại với địa chỉ mới.
+- Chỉ kiểm tra trên Docker Desktop cho Windows. Chưa có CI. Chưa thử Firefox, Safari, điện thoại thật.
+
+## Kiểm chứng trên sandbox
+
+Trong Phase 3 đã chạy bằng lệnh thủ công, chỉ đọc: GetCallerIdentity, GetAccountAuthorizationDetails và DescribeInstances ở ap-southeast-1 và us-east-1. Phase 7 không gọi AWS. Dataset có trạng thái unknown vì chưa đối chiếu độc lập.
+
+Còn cần kiểm chứng:
+
+- **Dịch vụ aws-worker chưa từng chạy với AWS thật.** Mới chạy khi thiếu profile và với client mô phỏng.
 - Role EC2 thử nghiệm và CloudTrail data events. Cả hai cần chủ dự án duyệt kế hoạch và chi phí trước.
 - Role chỉ đọc riêng theo [hướng dẫn kết nối](AWS_SETUP.md), thay cho quyền của sandbox-admin.
 - CloudTrail có ghi inScopeOf cho credential của EC2 hay không. Nếu không, tín hiệu sai workload và quy tắc R3 thiếu căn cứ.
@@ -28,16 +50,15 @@
 
 ## Việc còn mở
 
-- HTTPS, phân quyền nhiều người dùng và giới hạn đăng nhập sai trước khi mở dashboard ra ngoài máy cục bộ. Chốt thời gian lưu dữ liệu.
-- Lệnh detect đánh giá lại toàn bộ dataset mỗi lần. Đủ dùng cho lab, cần thu hẹp khi dữ liệu lớn.
-- Chưa có lịch tự chạy detect sau khi thu thập.
-- Lab và đánh giá thuộc Phase 7 theo [lộ trình](ROADMAP.md).
+- Điều kiện để mở ra ngoài máy cục bộ nằm trong [hướng dẫn vận hành](DEPLOYMENT.md#phạm-vi-triển-khai).
+- Chốt thời gian lưu dữ liệu trước khi thu thập log thật lâu dài.
+- Mỗi lần phát hiện đánh giá lại cả dataset. Đủ dùng cho lab, cần thu hẹp khi dữ liệu lớn.
 
 ## Điểm bắt đầu phiên sau
 
-Đọc [quy tắc](../AGENTS.md), [đặc tả](PROJECT_SPEC.md), [kiến trúc](ARCHITECTURE.md), [mô hình đe dọa](THREAT_MODEL.md) và [lộ trình](ROADMAP.md). Cách chạy và kiểm thử nằm trong [README](../README.md). Xem [phân tích quyền](ANALYSIS.md), [baseline hành vi](BEHAVIOR.md), [Detection Engine](DETECTION.md), [nguồn dữ liệu](DATA_SOURCES.md), [nguồn](REFERENCES.md), [ghi chú báo cáo](REPORT_NOTES.md) và [nhật ký](../CHANGELOG.md) khi liên quan.
+Đọc [quy tắc](../AGENTS.md), [đặc tả](PROJECT_SPEC.md), [kiến trúc](ARCHITECTURE.md), [mô hình đe dọa](THREAT_MODEL.md) và [lộ trình](ROADMAP.md). Hướng dẫn: [cài đặt](INSTALLATION.md), [vận hành](DEPLOYMENT.md), [sử dụng](USER_GUIDE.md), [kết nối AWS](AWS_SETUP.md). Khi liên quan, xem [phân tích quyền](ANALYSIS.md), [baseline hành vi](BEHAVIOR.md), [Detection Engine](DETECTION.md), [nguồn dữ liệu](DATA_SOURCES.md), [nguồn](REFERENCES.md), [ghi chú báo cáo](REPORT_NOTES.md) và [nhật ký](../CHANGELOG.md).
 
-Phase tiếp theo là Phase 7, chỉ bắt đầu theo yêu cầu mới.
+Phase tiếp theo là Phase 8, lab sandbox và đánh giá, chỉ bắt đầu theo yêu cầu mới.
 
 ## Commit và push
 

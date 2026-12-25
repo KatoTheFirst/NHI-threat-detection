@@ -42,7 +42,8 @@ def baseline_params(session: Session) -> dict[str, Any]:
 
 
 def aws_allowed(session: Session, settings: Settings) -> bool:
-    return settings.aws_collection_enabled and load(session).collection_mode == "aws"
+    enabled = settings.app_mode == "live" and settings.aws_collection_enabled
+    return enabled and load(session).collection_mode == "aws"
 
 
 def update(session: Session, data: SettingsInput, actor_ref: str) -> SystemSettings:

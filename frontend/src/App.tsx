@@ -9,8 +9,8 @@ import {
   useNavigate,
 } from "react-router";
 
-import { api, ApiError, type Dataset, SESSION_LOST } from "./api";
-import { MODES } from "./labels";
+import { api, ApiError, type Dataset, SESSION_LOST, type Settings } from "./api";
+import { APP_MODES, MODES } from "./labels";
 import { AlertDetailPage, AlertsPage } from "./pages/Alerts";
 import { BehaviorPage } from "./pages/Behavior";
 import { EventPage } from "./pages/Event";
@@ -81,6 +81,7 @@ export function App() {
 
 function Start() {
   const datasets = useApi<Dataset[]>("/datasets");
+  const settings = useApi<Settings>("/settings");
   return (
     <main className="full">
       <Load
@@ -89,12 +90,16 @@ function Start() {
         empty={
           <>
             <strong>Chưa có dữ liệu</strong>
+            {settings.data && <span>Đang chạy ở {APP_MODES[settings.data.app_mode]}.</span>}
             <span>
-              Import log CloudTrail, kết nối AWS, hoặc tạo dataset trình diễn Synthetic bằng lệnh:
+              Chép tệp CloudTrail (.json hoặc .json.gz) vào thư mục dưới đây. Dịch vụ nền sẽ tự nhập và phân
+              tích trong khoảng nửa phút.
             </span>
-            <code className="command">
-              docker compose run --rm collector demo --dataset demo-synthetic
-            </code>
+            <code className="command">private/inbox/ten-dataset/</code>
+            <span>
+              Để đọc từ AWS, xem docs/AWS_SETUP.md. Để xem thử với dữ liệu Synthetic, đặt APP_MODE=demo
+              trong .env rồi khởi động lại.
+            </span>
             <button type="button" onClick={datasets.reload}>
               Tải lại
             </button>
@@ -135,6 +140,7 @@ function useTheme(): [Theme, (theme: Theme) => void] {
 function Shell({ actor, logout }: { actor: string; logout: () => void }) {
   const dataset = useDataset();
   const datasets = useApi<Dataset[]>("/datasets");
+  const settings = useApi<Settings>("/settings");
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [theme, setTheme] = useTheme();
@@ -177,6 +183,7 @@ function Shell({ actor, logout }: { actor: string; logout: () => void }) {
               ))}
             </select>
           </label>
+          {settings.data && <span>{APP_MODES[settings.data.app_mode]}</span>}
           <span>Đăng nhập: {actor}</span>
           <button type="button" onClick={logout}>
             Đăng xuất

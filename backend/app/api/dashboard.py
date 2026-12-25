@@ -21,6 +21,7 @@ from app.api.profiles import Db, OutputModel, find_dataset, find_identity
 from app.cloudtrail.normalizer import NORMALIZER_VERSION
 from app.core.config import Settings
 from app.core.errors import InvalidInputError, NotFoundError
+from app.core.validation import config_problems
 from app.db.models import (
     Alert,
     AlertPriority,
@@ -37,11 +38,14 @@ from app.db.models import (
     NormalizedEvent,
     ProfileStatus,
     RawEvent,
+    WorkerStatus,
     Workload,
     WorkloadSnapshot,
 )
 from app.detection.engine import event_view
+from app.detection.runs import is_pending, last_run
 from app.repository import DatasetRepository
+from app.worker import is_alive
 
 router = APIRouter(tags=["dashboard"], dependencies=[Depends(require_admin)])
 
@@ -105,7 +109,32 @@ class CheckpointOut(OutputModel):
     updated_at: datetime
 
 
+class WorkerOut(BaseModel):
+    name: str
+    alive: bool
+    state: str
+    detail: str | None
+    beat_at: datetime
+
+
+class RunOut(OutputModel):
+    trigger: str
+    status: JobStatus
+    error_code: str | None
+    started_at: datetime
+    finished_at: datetime | None
+
+
+class ProcessingOut(BaseModel):
+    workers: list[WorkerOut]
+    last_run: RunOut | None
+    # Có dữ liệu mới mà Detection Engine chưa xử lý.
+    pending: bool
+
+
 class CollectionOut(BaseModel):
+    app_mode: str
+    processing: ProcessingOut
     aws_enabled_in_env: bool
     aws_active: bool
     # Có từng đọc AWS thành công cho dataset này hay chưa.
@@ -134,8 +163,25 @@ def _collection(session: Session, settings: Settings, dataset: Dataset, limit: i
         .where(CollectionCheckpoint.dataset_id == dataset.id)
         .order_by(CollectionCheckpoint.prefix)
     )
+    run = last_run(session, dataset.id)
+    workers = session.scalars(select(WorkerStatus).order_by(WorkerStatus.name))
     return CollectionOut(
-        aws_enabled_in_env=settings.aws_collection_enabled,
+        app_mode=settings.app_mode,
+        processing=ProcessingOut(
+            workers=[
+                WorkerOut(
+                    name=row.name,
+                    alive=is_alive(session, row.name),
+                    state=row.state,
+                    detail=row.detail,
+                    beat_at=row.beat_at,
+                )
+                for row in workers
+            ],
+            last_run=RunOut.model_validate(run) if run else None,
+            pending=is_pending(session, dataset.id),
+        ),
+        aws_enabled_in_env=settings.app_mode == "live" and settings.aws_collection_enabled,
         aws_active=runtime_settings.aws_allowed(session, settings),
         aws_connected_at=connected,
         jobs=[JobOut.model_validate(row) for row in jobs],
@@ -359,7 +405,14 @@ def get_event(session: Db, event_id: uuid.UUID, dataset: str) -> dict[str, Any]:
     ).first()
     if row is None:
         raise NotFoundError("Event not found")
-    return {**event_view(row[0], row[1]), "payload": row[1].payload}
+    job = session.get(CollectionJob, row[1].collection_job_id) if row[1].collection_job_id else None
+    return {
+        **event_view(row[0], row[1]),
+        "normalizer_version": row[0].normalizer_version,
+        "collection_job": job
+        and {"id": job.id, "source": job.source, "started_at": job.started_at},
+        "payload": row[1].payload,
+    }
 
 
 class PolicyOut(OutputModel):
@@ -523,6 +576,8 @@ class ConnectionOut(BaseModel):
 
 
 class SettingsOut(BaseModel):
+    app_mode: str
+    problems: list[str]
     collection_mode: str
     aws_enabled_in_env: bool
     aws_active: bool
@@ -538,8 +593,10 @@ def _settings_out(session: Session, settings: Settings) -> SettingsOut:
     row = runtime_settings.load(session)
     account = settings.aws_expected_account_id
     return SettingsOut(
+        app_mode=settings.app_mode,
+        problems=[f"{item.variable}: {item.message}" for item in config_problems(settings)],
         collection_mode=row.collection_mode,
-        aws_enabled_in_env=settings.aws_collection_enabled,
+        aws_enabled_in_env=settings.app_mode == "live" and settings.aws_collection_enabled,
         aws_active=runtime_settings.aws_allowed(session, settings),
         connection=ConnectionOut(
             account=f"********{account[-4:]}" if account else None,

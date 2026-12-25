@@ -7,7 +7,7 @@ collected_objects nên không đọc lại. Sự kiện trùng giữa các tệp
 import hashlib
 import logging
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -37,6 +37,7 @@ from app.repository import DatasetRepository
 logger = logging.getLogger(__name__)
 FILE_SOURCE = "cloudtrail_file"
 S3_SOURCE = "cloudtrail_s3"
+INBOX_BUCKET = "inbox"  # tên nội bộ, không phải bucket S3
 BODY_READ_ATTEMPTS = 3
 MAX_CONSECUTIVE_FAILURES = 3
 
@@ -78,6 +79,24 @@ class _Run:
             self.totals,
         )
 
+    def mark(
+        self, bucket: str, key: str, etag: str, status: ObjectStatus, reason: str | None
+    ) -> None:
+        """Ghi tệp đã xử lý, cùng transaction với sự kiện của nó."""
+        self.session.execute(
+            insert(CollectedObject)
+            .values(
+                dataset_id=self.repository.dataset_id,
+                collection_job_id=self.job.id,
+                bucket=bucket,
+                object_key=key,
+                etag=etag,
+                status=status,
+                reason=reason,
+            )
+            .on_conflict_do_nothing()
+        )
+
     def finish(self, extra: dict[str, Any] | None = None) -> CollectionJob:
         normalized = normalize_pending(self.session, self.repository.dataset_id)
         job = self.repository.get(CollectionJob, self.job.id)
@@ -117,10 +136,17 @@ class _Run:
         self.session.commit()
 
 
-def import_files(session: Session, dataset: Dataset, paths: Iterable[Path]) -> CollectionJob:
+def import_files(
+    session: Session,
+    dataset: Dataset,
+    paths: Iterable[Path],
+    tracked: Mapping[Path, tuple[str, str]] | None = None,
+) -> CollectionJob:
+    """tracked: (khóa, dấu vết) của tệp trong inbox, ghi lại để lần sau không đọc nữa."""
     run = _Run(session, dataset, FILE_SOURCE)
     try:
         for path in paths:
+            status, reason = ObjectStatus.PROCESSED, None
             try:
                 if path.stat().st_size > MAX_FILE_BYTES:
                     raise InvalidLogFileError("too_large")
@@ -128,13 +154,18 @@ def import_files(session: Session, dataset: Dataset, paths: Iterable[Path]) -> C
                 digest = hashlib.sha256(data).hexdigest()[:16]
                 run.store(data, FILE_SOURCE, f"file:{path.name}@sha256:{digest}")
             except InvalidLogFileError as error:
+                status, reason = ObjectStatus.REJECTED, error.reason
                 run.files["rejected"] += 1
-                run.problems[error.reason] += 1
+                run.problems[reason] += 1
             except OSError as error:
+                status, reason = ObjectStatus.REJECTED, type(error).__name__
                 run.files["failed"] += 1
-                run.problems[type(error).__name__] += 1
+                run.problems[reason] += 1
             else:
                 run.files["processed"] += 1
+            if tracked:
+                key, etag = tracked[path]
+                run.mark(INBOX_BUCKET, key, etag, status, reason)
             session.commit()
         return run.finish()
     except Exception:
@@ -244,19 +275,7 @@ def _collect_object(run: _Run, client, bucket: str, item: dict) -> None:
     except InvalidLogFileError as error:
         status, reason = ObjectStatus.REJECTED, error.reason
         run.problems[reason] += 1
-    run.session.execute(
-        insert(CollectedObject)
-        .values(
-            dataset_id=run.repository.dataset_id,
-            collection_job_id=run.job.id,
-            bucket=bucket,
-            object_key=key,
-            etag=item["ETag"].strip('"'),
-            status=status,
-            reason=reason,
-        )
-        .on_conflict_do_nothing()
-    )
+    run.mark(bucket, key, item["ETag"].strip('"'), status, reason)
     run.session.commit()
     run.files[status.value] += 1
 
