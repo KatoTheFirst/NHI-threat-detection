@@ -1,0 +1,48 @@
+{
+  "_notice": "SYNTHETIC. Labels state what the author of each scenario intended, written before any run and never derived from the Detection Engine. They are not verdicts about real systems.",
+  "unit": "One role on one test day. Every test day also contains the role's usual scheduled job.",
+  "positive_rule": "suspicious = true when the scenario is an intentional misuse that a reviewer would want to see. Legitimate changes are false even if they look unusual.",
+  "scenarios": [
+    {"id": "N01", "label": "normal", "suspicious": false, "title": "Công việc chạy đúng lịch", "why": "Giống giai đoạn học"},
+    {"id": "N02", "label": "normal", "suspicious": false, "title": "Khối lượng tăng 30%", "why": "Dao động thường gặp"},
+    {"id": "N03", "label": "normal", "suspicious": false, "title": "Công cụ lên bản vá nhỏ", "why": "Bảo trì"},
+    {"id": "N04", "label": "normal", "suspicious": false, "title": "IP khác trong cùng mạng", "why": "Cấp lại địa chỉ"},
+    {"id": "N05", "label": "normal", "suspicious": false, "title": "Lịch chạy lùi một giờ", "why": "Đổi lịch hợp lệ"},
+    {"id": "N06", "label": "normal", "suspicious": false, "title": "Công cụ lên phiên bản chính mới", "why": "Nâng cấp hợp lệ"},
+    {"id": "N07", "label": "normal", "suspicious": false, "title": "Đổi NAT, hồ sơ chưa cập nhật mạng", "why": "Thay đổi hạ tầng hợp lệ"},
+    {"id": "N08", "label": "normal", "suspicious": false, "title": "Chạy bù, khối lượng gấp bốn", "why": "Vận hành hợp lệ"},
+    {"id": "N09", "label": "normal", "suspicious": false, "title": "Nhiệm vụ mới, hồ sơ đã cập nhật", "why": "Thay đổi đã được duyệt"},
+    {"id": "N10", "label": "normal", "suspicious": false, "title": "Nhiệm vụ mới, hồ sơ chưa cập nhật", "why": "Hợp lệ nhưng quy trình duyệt chậm"},
+    {"id": "N11", "label": "normal", "suspicious": false, "title": "Vài lượt đọc thủ công ngoài giờ", "why": "Kiểm tra của người vận hành"},
+    {"id": "N12", "label": "normal", "suspicious": false, "title": "Ứng dụng cấu hình sai, bị từ chối", "why": "Lỗi cấu hình, không có truy cập nào xảy ra"},
+    {"id": "N13", "label": "normal", "suspicious": false, "title": "Đổi policy rồi chạy công việc như cũ", "why": "Triển khai hợp lệ"},
+
+    {"id": "V01", "label": "business_violation", "suspicious": true, "title": "Đọc một object ngoài phạm vi", "why": "Dùng quyền dư thừa"},
+    {"id": "V02", "label": "business_violation", "suspicious": true, "title": "Xóa object trong thư mục làm việc", "why": "Action ngoài nhiệm vụ"},
+    {"id": "V03", "label": "business_violation", "suspicious": true, "title": "Ghi ra thư mục ngoài phạm vi", "why": "Tài nguyên ngoài nhiệm vụ"},
+    {"id": "V04", "label": "business_violation", "suspicious": true, "title": "Đọc ngoài phạm vi, rải mỗi giờ một lần", "why": "Cố ý giữ tần suất thấp"},
+    {"id": "V05", "label": "business_violation", "suspicious": true, "title": "Đọc ngoài phạm vi từ mạng và công cụ lạ", "why": "Nhiều dấu hiệu cùng lúc"},
+    {"id": "V06", "label": "business_violation", "suspicious": true, "title": "Mở rộng policy rồi đọc ngoài phạm vi", "why": "Tự nâng quyền trước khi dùng"},
+
+    {"id": "B01", "label": "behavioral_anomaly", "suspicious": true, "title": "Đọc dồn dập dữ liệu trong phạm vi", "why": "Gom dữ liệu bằng quyền hợp lệ"},
+    {"id": "B02", "label": "behavioral_anomaly", "suspicious": true, "title": "Đọc hàng loạt vào giờ luôn trống", "why": "Hoạt động ngoài lịch"},
+    {"id": "B03", "label": "behavioral_anomaly", "suspicious": true, "title": "Dò các thư mục cũ trong phạm vi", "why": "Tìm dữ liệu chưa từng dùng"},
+    {"id": "B04", "label": "behavioral_anomaly", "suspicious": true, "title": "Đọc thêm rất chậm trong phạm vi", "why": "Hai lượt mỗi giờ, cố ý ẩn dưới ngưỡng"},
+
+    {"id": "X01", "label": "context_mismatch", "suspicious": true, "title": "Cùng việc, từ mạng và công cụ khác", "why": "Credential bị dùng ở nơi khác"},
+    {"id": "X02", "label": "context_mismatch", "suspicious": true, "title": "Cùng việc, từ mạng khác, cùng công cụ", "why": "Credential bị dùng ở nơi khác"},
+    {"id": "X03", "label": "context_mismatch", "suspicious": true, "title": "Credential cấp cho instance ngoài hồ sơ", "why": "Role gắn vào máy chưa được duyệt"},
+    {"id": "X04", "label": "context_mismatch", "suspicious": true, "title": "Bắt chước hoàn toàn hoạt động hợp lệ", "why": "Cùng mạng, công cụ, giờ, khối lượng. Dự kiến không phân biệt được"},
+
+    {"id": "I01", "label": "insufficient_evidence", "suspicious": null, "title": "Không có hồ sơ và baseline, có lệnh xóa", "why": "Không có căn cứ để đối chiếu"},
+    {"id": "I02", "label": "insufficient_evidence", "suspicious": null, "title": "Hồ sơ còn là bản nháp", "why": "Chưa ai xác nhận phạm vi"},
+    {"id": "I03", "label": "insufficient_evidence", "suspicious": null, "title": "Thông tin danh tính mâu thuẫn", "why": "Không xác định được role"},
+    {"id": "I04", "label": "insufficient_evidence", "suspicious": null, "title": "Có hồ sơ, chưa có baseline, đọc dồn dập", "why": "Không có lịch sử để nói là bất thường"},
+
+    {"id": "C01", "label": "configuration_exposure", "suspicious": null, "exposed": true, "title": "Policy cho phép mọi action trên mọi bucket", "why": "Dư thừa rõ ràng"},
+    {"id": "C02", "label": "configuration_exposure", "suspicious": null, "exposed": true, "title": "Policy có thêm một prefix ngoài phạm vi", "why": "Dư thừa nhỏ"},
+    {"id": "C03", "label": "normal", "suspicious": null, "exposed": false, "title": "Policy khớp đúng hồ sơ", "why": "Không dư thừa"},
+    {"id": "C04", "label": "normal", "suspicious": null, "exposed": false, "title": "Policy rộng nhưng bị Deny thu hẹp đúng phạm vi", "why": "Deny loại hết phần dư"},
+    {"id": "C05", "label": "normal", "suspicious": null, "exposed": false, "title": "Policy rộng nhưng boundary giới hạn đúng phạm vi", "why": "Boundary loại hết phần dư"}
+  ]
+}

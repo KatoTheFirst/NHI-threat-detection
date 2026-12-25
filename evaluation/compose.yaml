@@ -1,0 +1,19 @@
+# docker compose -f compose.yaml -f evaluation/compose.yaml run --build --rm evaluate
+services:
+  evaluate:
+    profiles: [evaluation]
+    build: { context: backend, target: test }
+    user: root
+    working_dir: /evaluation
+    command: ["python", "run.py"]
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB:-nhi}
+      POSTGRES_USER: ${POSTGRES_USER:-nhi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      PYTHONPATH: /srv/backend
+      EVAL_COMMIT: ${EVAL_COMMIT:-unknown}
+    volumes:
+      - ./evaluation:/evaluation
+    depends_on:
+      db: { condition: service_healthy }
