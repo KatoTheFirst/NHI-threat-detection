@@ -1,5 +1,19 @@
 # Trạng thái dự án
 
+## Phase 10 — Đã viết báo cáo, còn thiếu bằng chứng AWS
+
+- Báo cáo Word và PDF nằm ngoài Git, trong thư mục private.
+- Chưa có kết quả TC01 đến TC08 và ảnh AWS Console vì lab chưa chạy. Mọi kết quả phát hiện trong báo cáo là Synthetic.
+
+## Phase 9 — Hoàn thành với dữ liệu Synthetic, sẵn sàng viết báo cáo
+
+- Kiểm thử phần mềm đạt toàn bộ: xem [kết quả kiểm thử](TEST_RESULTS.md).
+- Đã so sánh ba phương án trên kịch bản có nhãn viết trước: xem [kết quả thực nghiệm](EXPERIMENTAL_RESULTS.md). Phương án kết hợp có ích ở việc xếp ưu tiên và phát hiện sai workload, nhưng **không** giảm báo nhầm ở mức gắn cờ.
+- Đã sửa hai lỗi do kiểm thử bảo mật tìm ra.
+- Đã sửa cách bộ đo ghép bằng chứng của ca I03 và chạy lại toàn bộ. Kết quả từng lượt không đổi.
+- **Phần AWS Live là Not Tested**, vì lab chưa được duyệt chi phí.
+- Nguyên liệu cho báo cáo nằm trong [ghi chú báo cáo](REPORT_NOTES.md) và [danh mục bằng chứng](EVIDENCE_INDEX.md).
+
 ## Phase 8 — Lab đã sẵn sàng, chưa chạy
 
 - Đã có template, script và tám ca kiểm thử. Thiết kế, chi phí, lịch chạy và phần chưa kiểm chứng nằm trong [lab thực nghiệm](LAB.md).
@@ -38,7 +52,7 @@ Chưa có: phân quyền nhiều người dùng, HTTPS, tự xóa dữ liệu c�
 ## Đã kiểm tra ngày 2026-12-25
 
 - **Tích hợp.** `scripts/integration_test.py --browser` đạt trên stack Compose thật: khởi động từ môi trường sạch, nhập log, tạo hồ sơ, dựng baseline, sinh cảnh báo, truy ngược tới bản ghi gốc, hiển thị trên trình duyệt, nhập lại không trùng, khởi động lại giữ nguyên dữ liệu, AWS không khả dụng, chuyển qua lại hai chế độ.
-- **Backend.** 486 ca Pytest đạt trên PostgreSQL 17.12 và Python 3.12.16. Ruff đạt.
+- **Backend.** 500 ca Pytest đạt trên PostgreSQL 17.12 và Python 3.12.16. Ruff đạt.
 - **Giao diện.** 10 ca Vitest, 12 ca Playwright ở Demo Mode, TypeScript, ESLint và build đạt.
 - **Vận hành.** Đã chạy thử sao lưu và phục hồi trên database demo. Dashboard vẫn dùng được sau khi backend khởi động lại với địa chỉ mới.
 - Chỉ kiểm tra trên Docker Desktop cho Windows. Chưa có CI. Chưa thử Firefox, Safari, điện thoại thật.
@@ -65,7 +79,7 @@ Còn cần kiểm chứng:
 
 Đọc [quy tắc](../AGENTS.md), [đặc tả](PROJECT_SPEC.md), [kiến trúc](ARCHITECTURE.md), [mô hình đe dọa](THREAT_MODEL.md) và [lộ trình](ROADMAP.md). Hướng dẫn: [cài đặt](INSTALLATION.md), [vận hành](DEPLOYMENT.md), [sử dụng](USER_GUIDE.md), [kết nối AWS](AWS_SETUP.md). Khi liên quan, xem [phân tích quyền](ANALYSIS.md), [baseline hành vi](BEHAVIOR.md), [Detection Engine](DETECTION.md), [nguồn dữ liệu](DATA_SOURCES.md), [nguồn](REFERENCES.md), [ghi chú báo cáo](REPORT_NOTES.md) và [nhật ký](../CHANGELOG.md).
 
-Việc tiếp theo của Phase 8 là chạy lab theo [lịch](LAB.md#lịch-chạy) sau khi được duyệt chi phí. Sau mỗi lần chạy, cập nhật bảng kết quả từ summary.md.
+Việc tiếp theo là viết báo cáo. Nếu cần kết quả trên AWS, chạy lab của Phase 8 theo [lịch](LAB.md#lịch-chạy) sau khi được duyệt chi phí. Sau mỗi lần chạy, cập nhật bảng kết quả từ summary.md.
 
 ## Commit và push
 

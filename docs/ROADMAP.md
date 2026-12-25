@@ -13,6 +13,7 @@
 | 6 | Dashboard, gồm khung giao diện React (hoàn thành) | Build TypeScript đạt, kiểm thử hợp đồng, quyền truy cập, che dữ liệu và truy vết bằng chứng từ giao diện |
 | 7 | Tích hợp hệ thống và hoàn thiện sản phẩm (hoàn thành) | Một lệnh khởi động, xử lý nền, tách Demo và Live, kiểm thử tích hợp từ môi trường sạch, bốn hướng dẫn |
 | 8 | Lab sandbox và đánh giá (đã có script, chưa chạy) | Đối chiếu ca đã được duyệt, phân tách nguồn, lưu bằng chứng riêng, kiểm tra dọn dẹp và ghi giới hạn |
+| 9 | Kiểm thử và đánh giá (hoàn thành với dữ liệu Synthetic) | So sánh ba phương án, kiểm thử bảo mật, tài liệu kết quả. Phần AWS chờ lab |
 
 Thứ tự từ Phase 5 đã đổi theo yêu cầu của chủ dự án: Detection Engine làm trước dashboard.
 

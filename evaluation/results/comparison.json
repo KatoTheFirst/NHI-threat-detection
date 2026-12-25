@@ -1,37 +1,37 @@
 {
  "data_status": "synthetic",
- "generated_at": "2026-12-25T13:44:58+00:00",
- "commit": "27f7faa",
+ "generated_at": "2026-12-25T14:30:59+00:00",
+ "commit": "de611be",
  "ground_truth_sha256": "adc81693e3e3d7e55ac38e195b0932bfa140607a057e107b1e37310d5f73494e",
  "seeds": 10,
  "timing": [
   {
-   "detection_seconds": 14.424392118000469,
+   "detection_seconds": 28.77043846200104,
    "events": 13520,
    "test_events": 1969
   },
   {
-   "detection_seconds": 22.02843309599848,
+   "detection_seconds": 28.731826297000225,
    "events": 13936,
    "test_events": 2403
   },
   {
-   "detection_seconds": 16.548330167999666,
+   "detection_seconds": 20.494082704000903,
    "events": 12980,
    "test_events": 1201
   },
   {
-   "detection_seconds": 15.772673134000797,
+   "detection_seconds": 18.419274613999733,
    "events": 10081,
    "test_events": 931
   },
   {
-   "detection_seconds": 18.092226511000263,
+   "detection_seconds": 21.21246343600069,
    "events": 11346,
    "test_events": 1384
   },
   {
-   "detection_seconds": 14.951706160998583,
+   "detection_seconds": 27.35737818800044,
    "events": 13655,
    "test_events": 1212
   }

@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## Phase 9 — Kiểm thử và đánh giá
+
+- Thêm bộ so sánh ba phương án trên 36 kịch bản Synthetic, nhãn viết trước khi chạy.
+- Thêm kiểm thử bảo mật ứng dụng, kiểm tra bảo mật lúc chạy và đo độ trễ.
+- Sửa hai lỗi API trả 500 khi nhận ký tự NUL hoặc Unicode không hợp lệ.
+- Thêm kế hoạch kiểm thử, kết quả, danh mục bằng chứng, giới hạn và ảnh dashboard cho báo cáo.
+- Ca kiểm thử trên AWS chưa chạy.
+
 ## Phase 8 — Lab thực nghiệm AWS (chưa chạy)
 
 - Thêm CloudFormation template và script tạo, chạy, chấm, lưu bằng chứng, dọn lab.
