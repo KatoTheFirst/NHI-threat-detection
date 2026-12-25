@@ -192,12 +192,13 @@ def _row(one: Instance, predicted, identity_id, full) -> dict[str, Any]:
     mine = [d for d in full if d.identity_id == identity_id]
     kinds = {draft.classification.value for draft in mine}
     row["configuration_exposure"] = "configuration_exposure" in kinds
-    # Không rõ role thì chỉ nhận cảnh báo chứa sự kiện của chính ca này, không nhận của ca khác.
+    # Không rõ role thì chỉ nhận tín hiệu trên sự kiện của chính ca này, không nhận của ca khác.
+    # Cảnh báo thiếu dữ liệu không giữ danh sách sự kiện, eventID nằm trong từng tín hiệu.
     own = set(ids)
     unknown = any(
         d.identity_id is None
         and d.classification.value == "insufficient_evidence"
-        and any(str(event.cloudtrail_id) in own for event in d.events)
+        and any(signal.evidence.get("event_id") in own for signal in d.signals)
         for d in full
     )
     row["insufficient_recorded"] = (

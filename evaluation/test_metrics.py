@@ -62,7 +62,8 @@ def test_missing_identity_evidence_counts_only_for_its_own_instance():
     draft = SimpleNamespace(
         identity_id=None,
         classification=SimpleNamespace(value="insufficient_evidence"),
-        events=[SimpleNamespace(cloudtrail_id=first.test[-1]["eventID"])],
+        events=[],
+        signals=[SimpleNamespace(evidence={"event_id": first.test[-1]["eventID"]})],
     )
     nothing = {name: {} for name in VARIANTS}
     assert _row(first, nothing, "role-1", [draft])["insufficient_recorded"]
