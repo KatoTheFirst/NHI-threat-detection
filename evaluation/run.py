@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from metrics import confusion, scores
-from scenarios import LEARNING_DAYS, Instance, build, policies, profile
+from scenarios import FIRST_DAY, LEARNING_DAYS, Instance, build, policies, profile
 
 HERE = Path(__file__).parent
 TRUTH = HERE / "ground_truth.json"
@@ -50,7 +50,6 @@ def evaluate_shard(job: tuple[int, list[tuple[str, int]]]) -> dict[str, Any]:
     from app.main import ALEMBIC_INI
     from app.repository import DatasetRepository, create_dataset
     from app.schemas import sha256_json
-    from sqlalchemy import select
 
     class Variant(DetectionEngine):
         """Engine của sản phẩm với một tập tín hiệu bị giới hạn."""
@@ -94,6 +93,8 @@ def evaluate_shard(job: tuple[int, list[tuple[str, int]]]) -> dict[str, Any]:
             # 1. Chỉ giai đoạn học. Dữ liệu kiểm thử chưa tồn tại khi baseline được dựng.
             load("training", [record for one in items for record in one.training])
             identities: dict[str, uuid.UUID] = {}
+            # Một lần chụp cho mọi role, như inventory thật: sản phẩm chỉ xét lần chụp mới nhất.
+            inventory = repository.add(CollectionJob(source="synthetic_inventory"))
             for one in items:
                 identity = repository.get_or_create_identity(
                     one.arn.split(":")[4], one.arn, one.role_id, one.role
@@ -106,9 +107,18 @@ def evaluate_shard(job: tuple[int, list[tuple[str, int]]]) -> dict[str, Any]:
                     if one.scenario != "I02":
                         profiles.approve(session, draft, 1, "evaluation")
                         draft.approved_at = one.start
-                _store_policies(
-                    repository, one, identity.id, CollectionJob, IamPolicySnapshot, sha256_json
-                )
+                for kind, document in policies(one):
+                    repository.add(
+                        IamPolicySnapshot(
+                            identity_id=identity.id,
+                            collection_job_id=inventory.id,
+                            policy_type=kind,
+                            policy_name=f"evaluation-{kind}",
+                            document=document,
+                            document_sha256=sha256_json(document),
+                            observed_at=FIRST_DAY,
+                        )
+                    )
             session.commit()
             analyze_dataset(session, dataset, NORMALIZER_VERSION)
             for one in items:
@@ -139,13 +149,11 @@ def evaluate_shard(job: tuple[int, list[tuple[str, int]]]) -> dict[str, Any]:
                 variant = Variant(session, dataset)
                 variant.rules = rules
                 predicted[name] = _by_event(variant._correlate())
-            overall = {row.id: row.name for row in session.scalars(select(Identity))}
             full = DetectionEngine(session, dataset)._correlate()
             return {
                 "shard": number,
                 "timing": timing,
                 "rows": [_row(one, predicted, identities[one.role], full) for one in items],
-                "identities": len(overall),
             }
     finally:
         engine.dispose()
@@ -155,27 +163,6 @@ def evaluate_shard(job: tuple[int, list[tuple[str, int]]]) -> dict[str, Any]:
         with admin.connect() as connection:
             connection.exec_driver_sql(f'DROP DATABASE "{settings.database_name}" WITH (FORCE)')
         admin.dispose()
-
-
-def _store_policies(
-    repository, one: Instance, identity_id, job_model, snapshot_model, digest
-) -> None:
-    found = policies(one)
-    if not found:
-        return
-    job = repository.add(job_model(source="synthetic_inventory"))
-    for kind, document in found:
-        repository.add(
-            snapshot_model(
-                identity_id=identity_id,
-                collection_job_id=job.id,
-                policy_type=kind,
-                policy_name=f"evaluation-{kind}",
-                document=document,
-                document_sha256=digest(document),
-                observed_at=one.start,
-            )
-        )
 
 
 def _by_event(drafts) -> dict[str, list[dict[str, Any]]]:
