@@ -1,4 +1,4 @@
-"""Schema quan hệ của Phase 1.
+"""Schema quan hệ.
 
 Ba nhóm thông tin được giữ riêng: quan sát (identity, policy, workload, event),
 hồ sơ do con người xác nhận (business profile) và suy luận (behavioral profile, signal, alert).
@@ -6,13 +6,14 @@ Các bảng suy luận mới chỉ có cấu trúc, chưa có thuật toán nào
 """
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 
 from sqlalchemy import (
     CheckConstraint,
     Column,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     String,
     Table,
@@ -22,6 +23,7 @@ from sqlalchemy import (
     func,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import AccountId, Base, DatasetScoped, Sha256, dataset_fk, str_enum
@@ -75,6 +77,16 @@ class SignalResult(StrEnum):
     NO_MATCH = "no_match"
     INSUFFICIENT_EVIDENCE = "insufficient_evidence"
     UNKNOWN = "unknown"
+
+
+class ActionStatus(StrEnum):
+    MAPPED = "mapped"
+    UNSUPPORTED = "unsupported"  # chưa có ánh xạ đã đối chiếu với tài liệu AWS
+
+
+class ObjectStatus(StrEnum):
+    PROCESSED = "processed"
+    REJECTED = "rejected"  # nội dung hỏng, đọc lại cũng không khác
 
 
 class AlertStatus(StrEnum):
@@ -131,6 +143,37 @@ class CollectionJob(DatasetScoped, Base):
     conflict_count: Mapped[int] = mapped_column(default=0)
     rejected_count: Mapped[int] = mapped_column(default=0)
     error_code: Mapped[str | None] = mapped_column(String(64))
+    # Báo cáo chi tiết: Region, tệp, lý do từ chối, số sự kiện đến muộn. Không chứa giá trị log.
+    details: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'::jsonb"))
+
+
+class CollectionCheckpoint(DatasetScoped, Base):
+    """Ngày UTC mà lần thu thập sau bắt đầu lại, tính cho từng tiền tố log."""
+
+    __tablename__ = "collection_checkpoints"
+    __table_args__ = (UniqueConstraint("dataset_id", "bucket", "prefix"),)
+
+    bucket: Mapped[str] = mapped_column(String(255))
+    prefix: Mapped[str] = mapped_column(String(1024))
+    resume_date: Mapped[date]
+    updated_at: Mapped[datetime]
+
+
+class CollectedObject(DatasetScoped, Base):
+    """Tệp log đã xử lý xong. Ghi cùng transaction với các sự kiện của tệp."""
+
+    __tablename__ = "collected_objects"
+    __table_args__ = (
+        UniqueConstraint("dataset_id", "bucket", "object_key", "etag"),
+        dataset_fk("collection_job_id", "collection_jobs"),
+    )
+
+    collection_job_id: Mapped[uuid.UUID]
+    bucket: Mapped[str] = mapped_column(String(255))
+    object_key: Mapped[str] = mapped_column(String(1024))
+    etag: Mapped[str] = mapped_column(String(128))
+    status: Mapped[ObjectStatus] = mapped_column(str_enum(ObjectStatus, "status"))
+    reason: Mapped[str | None] = mapped_column(String(64))
 
 
 class Identity(DatasetScoped, Base):
@@ -168,8 +211,12 @@ class IamPolicySnapshot(DatasetScoped, Base):
         dataset_fk("identity_id", "identities"),
         dataset_fk("collection_job_id", "collection_jobs"),
         UniqueConstraint(
-            "dataset_id", "identity_id", "policy_type", "policy_name", "observed_at",
+            "dataset_id", "identity_id", "policy_type", "policy_name", "policy_arn", "observed_at",
             name="uq_iam_policy_snapshots_observation",
+            postgresql_nulls_not_distinct=True,
+        ),
+        CheckConstraint(
+            "(document IS NULL) = (document_sha256 IS NULL)", name="document_with_digest"
         ),
     )  # fmt: skip
 
@@ -179,14 +226,15 @@ class IamPolicySnapshot(DatasetScoped, Base):
     policy_name: Mapped[str] = mapped_column(String(128))
     policy_arn: Mapped[str | None] = mapped_column(String(2048))
     policy_version: Mapped[str | None] = mapped_column(String(32))
-    document: Mapped[dict]
-    document_sha256: Mapped[str] = mapped_column(Sha256)
+    # NULL: policy có gắn nhưng không đọc được nội dung, tức chưa biết.
+    document: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+    document_sha256: Mapped[str | None] = mapped_column(Sha256)
     observed_at: Mapped[datetime]
     received_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
 class Workload(DatasetScoped, Base):
-    """EC2 instance. Liên kết với role theo thời gian thuộc Phase 2, nên không có identity_id."""
+    """EC2 instance. Role của instance đổi theo thời gian nên nằm ở WorkloadSnapshot."""
 
     __tablename__ = "workloads"
     __table_args__ = (
@@ -203,6 +251,82 @@ class Workload(DatasetScoped, Base):
     account_id: Mapped[str] = mapped_column(AccountId)
     arn: Mapped[str] = mapped_column(String(2048))
     name: Mapped[str | None] = mapped_column(String(256))
+
+
+class InstanceProfileSnapshot(DatasetScoped, Base):
+    """Instance profile và role bên trong tại một thời điểm quan sát."""
+
+    __tablename__ = "instance_profile_snapshots"
+    __table_args__ = (
+        UniqueConstraint("collection_job_id", "arn"),
+        dataset_fk("collection_job_id", "collection_jobs"),
+        dataset_fk("identity_id", "identities"),
+    )
+
+    collection_job_id: Mapped[uuid.UUID]
+    observed_at: Mapped[datetime]
+    arn: Mapped[str] = mapped_column(String(2048))
+    aws_unique_id: Mapped[str] = mapped_column(String(128))
+    name: Mapped[str] = mapped_column(String(128))
+    identity_id: Mapped[uuid.UUID | None]
+
+
+class WorkloadSnapshot(DatasetScoped, Base):
+    """Instance, instance profile và role quan sát được trong cùng một lần thu thập.
+
+    Nhiều workload có thể cùng identity_id. identity_id trống thì role_link cho biết lý do.
+    """
+
+    __tablename__ = "workload_snapshots"
+    __table_args__ = (
+        UniqueConstraint("collection_job_id", "workload_id"),
+        dataset_fk("collection_job_id", "collection_jobs"),
+        dataset_fk("workload_id", "workloads"),
+        dataset_fk("identity_id", "identities"),
+        CheckConstraint(
+            "(role_link = 'observed') = (identity_id IS NOT NULL)", name="role_link_matches"
+        ),
+        Index(None, "dataset_id", "identity_id", "observed_at"),
+    )
+
+    collection_job_id: Mapped[uuid.UUID]
+    workload_id: Mapped[uuid.UUID]
+    observed_at: Mapped[datetime]
+    region: Mapped[str] = mapped_column(String(32))
+    state: Mapped[str | None] = mapped_column(String(32))
+    vpc_id: Mapped[str | None] = mapped_column(String(64))
+    subnet_id: Mapped[str | None] = mapped_column(String(64))
+    ip_addresses: Mapped[dict]
+    tags: Mapped[dict]
+    instance_profile_arn: Mapped[str | None] = mapped_column(String(2048))
+    instance_profile_unique_id: Mapped[str | None] = mapped_column(String(128))
+    identity_id: Mapped[uuid.UUID | None]
+    role_link: Mapped[str] = mapped_column(String(32))
+
+
+class StsSession(DatasetScoped, Base):
+    """Phiên STS của một role, suy từ sessionIssuer trong CloudTrail.
+
+    issued_to_workload_id: instance được cấp credential theo CloudTrail. Đây không phải bằng
+    chứng yêu cầu xuất phát từ instance đó, vì credential có thể bị mang đi nơi khác.
+    candidate_instance_id: chỉ suy từ tên phiên, chưa đủ để kết luận.
+    """
+
+    __tablename__ = "sts_sessions"
+    __table_args__ = (
+        UniqueConstraint("dataset_id", "session_ref"),
+        dataset_fk("identity_id", "identities"),
+        dataset_fk("issued_to_workload_id", "workloads"),
+        CheckConstraint("last_event_at >= first_event_at", name="event_range"),
+    )
+
+    session_ref: Mapped[str] = mapped_column(String(128))
+    identity_id: Mapped[uuid.UUID]
+    session_created_at: Mapped[datetime | None]
+    candidate_instance_id: Mapped[str | None] = mapped_column(String(32))
+    issued_to_workload_id: Mapped[uuid.UUID | None]
+    first_event_at: Mapped[datetime]
+    last_event_at: Mapped[datetime]
 
 
 class RawEvent(DatasetScoped, Base):
@@ -231,7 +355,8 @@ class RawEvent(DatasetScoped, Base):
 class NormalizedEvent(DatasetScoped, Base):
     """Trường bảo mật trích từ một raw event. Nguồn gốc truy qua raw_event_id.
 
-    identity_id hoặc workload_id để trống nghĩa là chưa xác định được, không phải không có.
+    Trường để trống nghĩa là chưa xác định được, unknown_fields ghi lý do.
+    workload_id là instance được cấp credential của phiên, xem StsSession.
     """
 
     __tablename__ = "normalized_events"
@@ -241,6 +366,10 @@ class NormalizedEvent(DatasetScoped, Base):
         dataset_fk("raw_event_id", "raw_events"),
         dataset_fk("identity_id", "identities"),
         dataset_fk("workload_id", "workloads"),
+        ForeignKeyConstraint(
+            ["dataset_id", "session_ref"],
+            ["sts_sessions.dataset_id", "sts_sessions.session_ref"],
+        ),
         Index(None, "dataset_id", "identity_id", "occurred_at"),
         Index(None, "dataset_id", "session_ref", "occurred_at"),
     )
@@ -252,15 +381,33 @@ class NormalizedEvent(DatasetScoped, Base):
     session_ref: Mapped[str | None] = mapped_column(String(128))  # đã giả danh hóa
     occurred_at: Mapped[datetime]
     received_at: Mapped[datetime]
-    event_source: Mapped[str] = mapped_column(String(128))
-    event_name: Mapped[str] = mapped_column(String(128))
+    event_source: Mapped[str | None] = mapped_column(String(128))
+    event_name: Mapped[str | None] = mapped_column(String(128))
     region: Mapped[str | None] = mapped_column(String(32))
     bucket: Mapped[str | None] = mapped_column(String(255))
     object_key: Mapped[str | None] = mapped_column(Text)
     outcome: Mapped[EventOutcome] = mapped_column(
         str_enum(EventOutcome, "outcome"), default=EventOutcome.UNKNOWN
     )
-    error_code: Mapped[str | None] = mapped_column(String(128))
+    error_code: Mapped[str | None] = mapped_column(String(1024))
+    event_category: Mapped[str | None] = mapped_column(String(32))
+    user_identity_type: Mapped[str | None] = mapped_column(String(64))
+    principal_arn: Mapped[str | None] = mapped_column(String(2048))
+    source_ip_address: Mapped[str | None] = mapped_column(String(255))  # có thể là tên dịch vụ
+    user_agent: Mapped[str | None] = mapped_column(Text)
+    vpc_endpoint_id: Mapped[str | None] = mapped_column(String(128))
+    action_status: Mapped[ActionStatus] = mapped_column(
+        str_enum(ActionStatus, "action_status"),
+        default=ActionStatus.UNSUPPORTED,
+        server_default=ActionStatus.UNSUPPORTED.value,
+    )
+    # [{"action": "s3:GetObject", "resource_arn": "..." | null}]
+    iam_actions: Mapped[list] = mapped_column(default=list, server_default=text("'[]'::jsonb"))
+    resource_type: Mapped[str | None] = mapped_column(String(64))
+    resource_name: Mapped[str | None] = mapped_column(Text)
+    resource_arn: Mapped[str | None] = mapped_column(Text)
+    # {"tên trường": "lý do chưa biết"}
+    unknown_fields: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'::jsonb"))
 
 
 class BusinessProfile(DatasetScoped, Base):

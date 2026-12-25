@@ -1,14 +1,15 @@
 """Truy cập dữ liệu trong phạm vi một dataset. Nơi gọi quyết định commit."""
 
 import uuid
+from datetime import datetime
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.core.errors import NotFoundError
-from app.db.models import Dataset, DataStatus, Identity, RawEvent
+from app.db.models import Dataset, DataStatus, Identity, RawEvent, Workload, WorkloadSnapshot
 
 
 def create_dataset(
@@ -76,3 +77,39 @@ class DatasetRepository:
                 Identity.aws_unique_id.is_not_distinct_from(aws_unique_id),
             )
         ).one()
+
+    def get_or_create_workload(self, account_id: str, arn: str) -> Workload:
+        self.session.execute(
+            insert(Workload)
+            .values(id=uuid.uuid4(), dataset_id=self.dataset_id, account_id=account_id, arn=arn)
+            .on_conflict_do_nothing()
+        )
+        return self.session.scalars(
+            select(Workload).where(
+                Workload.dataset_id == self.dataset_id,
+                Workload.account_id == account_id,
+                Workload.arn == arn,
+            )
+        ).one()
+
+    def workloads_observed_with_role(
+        self, identity_id: uuid.UUID, job_id: uuid.UUID
+    ) -> list[Workload]:
+        """Mọi workload dùng role trong một lần chụp. Nhiều kết quả là bình thường."""
+        return list(
+            self.session.scalars(
+                select(Workload)
+                .join(WorkloadSnapshot, WorkloadSnapshot.workload_id == Workload.id)
+                .where(
+                    WorkloadSnapshot.dataset_id == self.dataset_id,
+                    WorkloadSnapshot.identity_id == identity_id,
+                    WorkloadSnapshot.collection_job_id == job_id,
+                )
+                .order_by(Workload.arn)
+            )
+        )
+
+    def latest_event_time(self) -> datetime | None:
+        return self.session.scalar(
+            select(func.max(RawEvent.occurred_at)).where(RawEvent.dataset_id == self.dataset_id)
+        )

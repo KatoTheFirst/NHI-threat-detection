@@ -86,3 +86,18 @@ def synthetic() -> dict:
     data = json.loads(FIXTURE.read_text(encoding="utf-8"))
     assert data["data_status"] == "synthetic"
     return data
+
+
+@pytest.fixture
+def trail_records() -> list[dict]:
+    path = FIXTURE.with_name("synthetic_cloudtrail.json")
+    return json.loads(path.read_text(encoding="utf-8"))["Records"]
+
+
+@pytest.fixture
+def committed_dataset(engine):
+    """Collector tự commit, nên mỗi ca dùng dataset riêng. Database tạm bị xóa cuối phiên."""
+    with build_session_factory(engine)() as session:
+        dataset = create_dataset(session, f"collected-{uuid.uuid4()}", DataStatus.SYNTHETIC)
+        session.commit()
+        yield session, dataset

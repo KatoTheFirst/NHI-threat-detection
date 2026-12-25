@@ -1,6 +1,6 @@
 # Kiến trúc dự kiến
 
-Một backend Python chia module, một tiến trình worker theo lô dùng chung mã nghiệp vụ, một API FastAPI và một PostgreSQL. Cách này cho phép kiểm thử từng bước bằng đầu vào cố định và dùng giao dịch cục bộ. React chỉ gọi API. Experimental Lab chạy tách biệt. Đến Phase 1 mới có nền backend và schema, xem [phần đã triển khai](#đã-triển-khai-ở-phase-1).
+Một backend Python chia module, một tiến trình worker theo lô dùng chung mã nghiệp vụ, một API FastAPI và một PostgreSQL. Cách này cho phép kiểm thử từng bước bằng đầu vào cố định và dùng giao dịch cục bộ. React chỉ gọi API. Experimental Lab chạy tách biệt. Phần đã có nằm ở mục [Phase 1](#đã-triển-khai-ở-phase-1) và [Phase 2](#đã-triển-khai-ở-phase-2).
 
 ## Luồng dữ liệu và trách nhiệm
 
@@ -71,8 +71,22 @@ Bảng trên là thiết kế đích. Migration 0001 tạo 13 bảng, tên gọi
 - **Dataset.** Bản ghi thừa hưởng data_status từ dataset. Khóa ngoại ghép (dataset_id, id) khiến PostgreSQL từ chối liên kết chéo dataset. Ngoại lệ là profile_scopes, chỉ thuộc dataset qua hồ sơ cha.
 - **Chống trùng.** UNIQUE(dataset_id, account_id, event_id) với INSERT ... ON CONFLICT DO NOTHING. account_id là recipientAccountId, có thể khác account gọi [4]. Có dataset_id trong khóa để fixture không chặn sự kiện thật trùng ID. Cùng khóa mà khác nội dung được đếm là conflict và giữ bản đầu tiên.
 - **Provenance.** Mỗi raw event giữ occurred_at, received_at, source, source_ref, collection_job_id và SHA-256 của payload.
-- **Chưa có.** bindings (role–instance theo thời gian), sessions, alert_history và ràng buộc hồ sơ đã duyệt không chồng thời gian. Workload vì vậy chưa liên kết với role. API mới có /health/live và /health/ready.
-- **Giới hạn.** payload lưu nguyên bản, chưa che dữ liệu. Phải loại token và khóa truy cập trước khi nhận log thật.
+- **Chưa có.** alert_history và ràng buộc hồ sơ đã duyệt không chồng thời gian. API mới có /health/live và /health/ready.
+
+### Đã triển khai ở Phase 2
+
+Migration 0002 thêm năm bảng: collection_checkpoints, collected_objects, instance_profile_snapshots, workload_snapshots, sts_sessions. Từng trường và API nguồn nằm trong [bảng nguồn dữ liệu](DATA_SOURCES.md).
+
+- **bindings được thay bằng ảnh chụp.** workload_snapshots ghi instance, profile và role thấy được trong mỗi lần thu thập, không suy ra valid_from hay valid_to. Hai lần chụp giống nhau không chứng minh cấu hình không đổi ở giữa. Nhiều workload có thể cùng một role. Khi không xác định được role, role_link ghi lý do.
+- **Identity.** IAM và sessionIssuer đều cung cấp ARN cùng unique ID, nên hai nguồn gặp nhau ở cùng một khóa. Thiếu unique ID thì không liên kết. Vì vậy không cần quy tắc gộp như dự kiến ở Phase 1.
+- **Phiên STS.** session_ref là SHA-256 của unique ID role, tên phiên, creationDate và access key đã băm. Role chỉ được liên kết khi sessionIssuer không mâu thuẫn với userIdentity.
+- **Phiên và instance.** Tên phiên giống instance ID chỉ tạo candidate_instance_id. workload_id chỉ có khi inScopeOf ghi credential được cấp cho instance đó. Điều này cho biết nơi credential được cấp, không cho biết yêu cầu xuất phát từ đâu.
+- **Chuẩn hóa tách khỏi tiếp nhận.** Raw event được chuẩn hóa sau, theo normalizer_version. API ngoài bảng ánh xạ có action_status là unsupported. unknown_fields ghi lý do cho trường trống.
+- **Checkpoint.** Mỗi tiền tố log có ngày bắt đầu lại. Lần sau lùi thêm hai ngày và bỏ qua tệp đã ghi trong collected_objects. Tệp lỗi tạm thời giữ checkpoint tại ngày đó. Tệp hỏng nội dung bị loại một lần và làm độ phủ thành partial.
+- **Sự kiện đến muộn.** details của job ghi out_of_order và earliest_inserted để Phase 4 biết cần đánh giá lại từ mốc nào.
+- **Độ phủ.** Thu thập CloudTrail không lỗi vẫn ghi coverage là unknown vì log không cho biết selector có bật đủ hay không.
+- **Chỉ đọc.** Mọi client AWS đi qua danh sách thao tác đọc cố định, từ chối root và account khác cấu hình.
+- **Bí mật.** Token bị xóa, access key được băm trước khi lưu. IP, ARN, tên phiên và object key vẫn nằm trong payload.
 
 ## Hợp đồng HTTP dự kiến
 

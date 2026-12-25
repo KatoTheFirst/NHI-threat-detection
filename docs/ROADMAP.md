@@ -5,11 +5,11 @@
 | Phase | Phạm vi | Điều kiện hoàn thành |
 | --- | --- | --- |
 | 0 | Khởi tạo, kiến trúc và tài liệu | 12 tệp được kiểm tra, ghi nhận trạng thái Git |
-| 1 | Nền tảng backend và database (hoàn thành) | Khóa phụ thuộc, Compose khởi động API và PostgreSQL, migration lên/xuống, health check và Pytest đạt. Không kết nối AWS. Khung giao diện và build TypeScript không thuộc yêu cầu Phase 1 đã giao, đề xuất làm ở Phase 5. |
-| 2 | Collector, chuẩn hóa và inventory | Kiểm thử ngoại tuyến với Synthetic, replay, lỗi dữ liệu và liên kết mơ hồ. Mặc định tắt thu thập thật. |
+| 1 | Nền tảng backend và database (hoàn thành) | Khóa phụ thuộc, Compose khởi động API và PostgreSQL, migration lên/xuống, health check và Pytest đạt. Không kết nối AWS. Khung giao diện và build TypeScript chuyển sang Phase 5 theo xác nhận của chủ dự án. |
+| 2 | Collector, chuẩn hóa và inventory (hoàn thành ngoại tuyến) | Kiểm thử ngoại tuyến với Synthetic, replay, lỗi dữ liệu và liên kết mơ hồ. Mặc định tắt thu thập thật. |
 | 3 | Phân tích policy và quản lý hồ sơ | Có kiểm thử điều kiện chưa hỗ trợ, phiên bản, phê duyệt và phân quyền |
 | 4 | Hành vi, ngữ cảnh, phát hiện và cảnh báo | Ca dương, âm, thiếu bằng chứng, đến muộn và chống trùng cho từng quy tắc |
-| 5 | API và dashboard | Kiểm thử hợp đồng, quyền truy cập, che dữ liệu và truy vết bằng chứng từ giao diện |
+| 5 | API và dashboard, gồm khung giao diện React | Build TypeScript đạt, kiểm thử hợp đồng, quyền truy cập, che dữ liệu và truy vết bằng chứng từ giao diện |
 | 6 | Lab sandbox và đánh giá | Đối chiếu ca đã được duyệt, phân tách nguồn, lưu bằng chứng riêng, kiểm tra dọn dẹp và ghi giới hạn |
 
 Trước Phase 6 cần xác nhận sandbox, Region, các quyền tách biệt, phạm vi log và lưu trữ, ngân sách, thời gian chạy và kế hoạch thu hồi tài nguyên lab. Nếu chưa được phép, dừng trước thao tác AWS.

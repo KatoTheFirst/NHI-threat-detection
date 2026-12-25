@@ -15,6 +15,7 @@ secrets/
 *.tfvars
 # Private evidence, reports and exports
 *.doc*
+!.dockerignore
 *.pdf
 *.ppt*
 *.xls*
@@ -27,6 +28,8 @@ secrets/
 *.sql
 *.sqlite*
 CloudTrail*/
+# Source code, not logs. Git on Windows matches the pattern above case-insensitively.
+!/backend/app/cloudtrail/
 AWSLogs/
 logs/
 data/

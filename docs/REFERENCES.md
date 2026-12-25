@@ -11,6 +11,14 @@
 7. [Amazon S3 và CloudTrail](https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-logging-s3-info.html) — các API cấp object.
 8. [Boto3 credentials](https://docs.aws.amazon.com/boto3/latest/guide/credentials.html) — chuỗi tìm thông tin xác thực.
 9. [IAM identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html) — ARN, tên và unique ID khi tạo lại cùng tên.
+10. [Quyền cần cho từng API S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-with-s3-policy-actions.html) — ánh xạ API sang IAM action, phân biệt action theo versionId.
+11. Service Authorization Reference cho [IAM](https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsidentityandaccessmanagementiam.html) và [EC2](https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonec2.html).
+12. [GetAccountAuthorizationDetails](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountAuthorizationDetails.html) — ảnh chụp role và policy, tài liệu policy mã hóa URL.
+13. [DescribeInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeInstances.html).
+14. [Tên tệp log CloudTrail](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-examples.html) — bố cục khóa S3, tệp giao sau có thể chứa sự kiện cũ hơn.
+15. [Tạo trail bằng AWS CLI](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-create-and-update-a-trail-by-using-the-aws-cli-create-trail.html) và [bucket policy cho CloudTrail](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/create-s3-bucket-policy-for-cloudtrail.html).
+16. [Bảng giá CloudTrail](https://aws.amazon.com/cloudtrail/pricing/).
+17. [Khái niệm CloudTrail](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html) — sự kiện dịch vụ toàn cầu ghi ở us-east-1.
 
 ## Phiên bản
 

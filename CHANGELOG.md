@@ -1,5 +1,14 @@
 # Nhật ký thay đổi
 
+## Phase 2 — Thu thập và chuẩn hóa dữ liệu AWS
+
+- Thêm bộ thu thập IAM và EC2 chỉ đọc, lưu lịch sử quan hệ instance, instance profile và role theo từng lần chụp.
+- Thêm import CloudTrail JSON, JSON.GZ và thu thập định kỳ từ S3 với checkpoint, cửa sổ nhìn lại, chống trùng và báo cáo tình trạng.
+- Thêm bộ chuẩn hóa có ánh xạ IAM action cho các API được hỗ trợ, liên kết phiên STS với role, ghi lý do cho mọi trường chưa biết.
+- Che token và access key trước khi lưu sự kiện.
+- Thêm migration 0002, lệnh thu thập, hướng dẫn kết nối AWS và bảng nguồn dữ liệu.
+- Chưa kiểm chứng với AWS thật.
+
 ## Phase 1 — Nền tảng backend và database
 
 - Thêm backend FastAPI với cấu hình từ môi trường, log JSON kèm request ID, định dạng lỗi thống nhất và hai health check.

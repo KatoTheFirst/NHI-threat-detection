@@ -6,7 +6,7 @@ Context-Aware Non-Human Identity Threat Detection in Cloud Environments
 
 Dự án thực tập nghiên cứu cách đối chiếu hoạt động S3 của phiên role EC2 với phạm vi nghiệp vụ đã xác nhận và lịch sử quan sát. Mỗi cảnh báo dự kiến giải thích được dấu hiệu, bằng chứng và phần còn chưa biết.
 
-**Phase 1** có nền tảng backend: FastAPI, PostgreSQL, schema, migration, tiếp nhận sự kiện có chống trùng và health check. Chưa có thu thập AWS, thuật toán phát hiện, xác thực hay giao diện.
+**Phase 2** có backend FastAPI và PostgreSQL, bộ thu thập IAM, EC2, CloudTrail chỉ đọc và bộ chuẩn hóa sự kiện. Phần gọi AWS mới kiểm thử bằng phản hồi mô phỏng, **chưa kiểm chứng trên account thật**. Chưa có thuật toán phát hiện, xác thực hay giao diện.
 
 ## Chạy cục bộ
 
@@ -21,7 +21,7 @@ docker compose up --build -d --wait backend
 curl http://127.0.0.1:8000/api/v1/health/ready
 ```
 
-Trong PowerShell, dùng `curl.exe`. Khi sẵn sàng, API trả `{"status":"ok","database":"ok","schema_revision":"0001"}`. `/api/v1/health/live` chỉ cho biết tiến trình còn chạy. Tài liệu API ở <http://127.0.0.1:8000/docs>.
+Trong PowerShell, dùng `curl.exe`. Khi sẵn sàng, API trả `{"status":"ok","database":"ok","schema_revision":"0002"}`. `/api/v1/health/live` chỉ cho biết tiến trình còn chạy. Tài liệu API ở <http://127.0.0.1:8000/docs>.
 
 | Việc cần làm | Lệnh |
 | --- | --- |
@@ -35,6 +35,19 @@ Kiểm thử tạo database tạm `nhi_test_*` rồi tự xóa, không đụng d
 
 Trên Windows, nếu build dừng ở `additional privileges requested`, terminal đang ở đường dẫn có ký tự ổ đĩa viết thường (`d:\...`). Chuyển lại bằng chữ hoa, ví dụ `cd D:\...`, rồi chạy lại.
 
+## Thu thập dữ liệu
+
+Import tệp CloudTrail không cần AWS. Đặt tệp `.json` hoặc `.json.gz` vào `private/cloudtrail/` (Git bỏ qua thư mục này):
+
+```sh
+docker compose run --build --rm collector cloudtrail-file /import/ten-tep.json.gz --dataset import-1
+docker compose run --rm collector status --dataset import-1
+```
+
+Mỗi dataset chỉ chứa một loại dữ liệu. Mặc định là `unknown`. Với dữ liệu tự tạo, thêm `--data-status synthetic` hoặc `simulated`. Báo cáo in ra gồm số sự kiện mới, trùng, xung đột, bị loại, đến muộn và độ phủ. Mã thoát 0 là đạt, 1 là có phần lỗi, 2 là không chạy được.
+
+Để đọc trực tiếp từ AWS, làm theo [hướng dẫn kết nối](docs/AWS_SETUP.md). Ý nghĩa và nguồn của từng trường nằm trong [bảng nguồn dữ liệu](docs/DATA_SOURCES.md).
+
 ## Mã nguồn backend
 
 | Đường dẫn trong `backend/` | Nội dung |
@@ -42,6 +55,9 @@ Trên Windows, nếu build dừng ở `additional privileges requested`, termina
 | `app/core/` | Cấu hình, log JSON, lỗi dùng chung |
 | `app/db/` | Kết nối và model dữ liệu |
 | `app/schemas.py`, `app/repository.py`, `app/ingestion.py` | Kiểm tra đầu vào, truy cập theo dataset, tiếp nhận sự kiện |
+| `app/aws/`, `app/inventory.py` | Truy cập AWS chỉ đọc, thu thập IAM và EC2 |
+| `app/cloudtrail/`, `app/normalization.py` | Đọc log, che bí mật, thu thập từ S3, chuẩn hóa |
+| `app/cli.py` | Lệnh thu thập và xem trạng thái |
 | `app/api/` | Health check, định dạng lỗi, request ID |
 | `migrations/`, `tests/` | Migration Alembic, kiểm thử và fixture Synthetic |
 

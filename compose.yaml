@@ -51,6 +51,44 @@ services:
       timeout: 5s
       retries: 12
 
+  # Import tệp và xem trạng thái. Không có quyền truy cập credential AWS.
+  collector:
+    profiles: [collector]
+    build: { context: backend, target: runtime }
+    entrypoint: ["python", "-m", "app.cli"]
+    command: ["--help"]
+    environment: *backend-env
+    volumes:
+      - ./private/cloudtrail:/import:ro
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  # Gọi AWS. Đọc profile trên máy chủ qua mount chỉ đọc, xem docs/AWS_SETUP.md.
+  collector-aws:
+    profiles: [collector]
+    build: { context: backend, target: runtime }
+    entrypoint: ["python", "-m", "app.cli"]
+    command: ["--help"]
+    environment:
+      <<: *backend-env
+      HOME: /home/app
+      AWS_COLLECTION_ENABLED: ${AWS_COLLECTION_ENABLED:-false}
+      AWS_PROFILE: ${AWS_PROFILE:-default}
+      AWS_EXPECTED_ACCOUNT_ID: ${AWS_EXPECTED_ACCOUNT_ID:-}
+      AWS_REGIONS: ${AWS_REGIONS:-}
+      CLOUDTRAIL_BUCKET: ${CLOUDTRAIL_BUCKET:-}
+      CLOUDTRAIL_BUCKET_REGION: ${CLOUDTRAIL_BUCKET_REGION:-}
+      CLOUDTRAIL_PREFIX: ${CLOUDTRAIL_PREFIX:-}
+      CLOUDTRAIL_ORGANIZATION_ID: ${CLOUDTRAIL_ORGANIZATION_ID:-}
+    volumes:
+      - type: bind
+        source: ${AWS_CONFIG_DIR:-~/.aws}
+        target: /home/app/.aws
+        read_only: true
+        bind: { create_host_path: false }
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
   # Chỉ chạy khi gọi: docker compose run --rm test
   test:
     profiles: [test]

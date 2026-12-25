@@ -23,6 +23,11 @@ class ConflictError(AppError):
     message = "Resource conflicts with existing data"
 
 
+class ConfigurationError(AppError):
+    code = "configuration_error"
+    message = "Invalid configuration"
+
+
 class ServiceUnavailableError(AppError):
     status_code = 503
     code = "service_unavailable"
