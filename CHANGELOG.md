@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## Phase 3 — Phân tích quyền và ngữ cảnh nghiệp vụ
+
+- Thêm bộ phân tích policy cho sáu action S3, có wildcard, explicit deny, một phần Condition và permissions boundary. Phần ngoài phạm vi trả Unknown.
+- Thêm hồ sơ nghiệp vụ có phiên bản, duyệt, thu hồi, nhập YAML hoặc JSON và gợi ý từ dữ liệu quan sát.
+- Thêm API quản trị dùng bearer token cho identity, quyền và hồ sơ.
+- Thêm đối chiếu workload, mạng, user agent và sáu loại tín hiệu kèm bằng chứng, mức chắc chắn, giới hạn.
+- Thêm migration 0003 và các lệnh profile-import, analyze, signals.
+
 ## Phase 2 — Thu thập và chuẩn hóa dữ liệu AWS
 
 - Thêm bộ thu thập IAM và EC2 chỉ đọc, lưu lịch sử quan hệ instance, instance profile và role theo từng lần chụp.

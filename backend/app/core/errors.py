@@ -17,6 +17,18 @@ class NotFoundError(AppError):
     message = "Resource not found"
 
 
+class InvalidInputError(AppError):
+    status_code = 422
+    code = "validation_error"
+    message = "Invalid input"
+
+
+class UnauthenticatedError(AppError):
+    status_code = 401
+    code = "unauthenticated"
+    message = "A valid bearer token is required"
+
+
 class ConflictError(AppError):
     status_code = 409
     code = "conflict"

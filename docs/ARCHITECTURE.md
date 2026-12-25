@@ -1,6 +1,6 @@
 # Kiến trúc dự kiến
 
-Một backend Python chia module, một tiến trình worker theo lô dùng chung mã nghiệp vụ, một API FastAPI và một PostgreSQL. Cách này cho phép kiểm thử từng bước bằng đầu vào cố định và dùng giao dịch cục bộ. React chỉ gọi API. Experimental Lab chạy tách biệt. Phần đã có nằm ở mục [Phase 1](#đã-triển-khai-ở-phase-1) và [Phase 2](#đã-triển-khai-ở-phase-2).
+Một backend Python chia module, một tiến trình worker theo lô dùng chung mã nghiệp vụ, một API FastAPI và một PostgreSQL. Cách này cho phép kiểm thử từng bước bằng đầu vào cố định và dùng giao dịch cục bộ. React chỉ gọi API. Experimental Lab chạy tách biệt. Phần đã có nằm ở mục [Phase 1](#đã-triển-khai-ở-phase-1), [Phase 2](#đã-triển-khai-ở-phase-2) và [Phase 3](#đã-triển-khai-ở-phase-3).
 
 ## Luồng dữ liệu và trách nhiệm
 
@@ -71,7 +71,7 @@ Bảng trên là thiết kế đích. Migration 0001 tạo 13 bảng, tên gọi
 - **Dataset.** Bản ghi thừa hưởng data_status từ dataset. Khóa ngoại ghép (dataset_id, id) khiến PostgreSQL từ chối liên kết chéo dataset. Ngoại lệ là profile_scopes, chỉ thuộc dataset qua hồ sơ cha.
 - **Chống trùng.** UNIQUE(dataset_id, account_id, event_id) với INSERT ... ON CONFLICT DO NOTHING. account_id là recipientAccountId, có thể khác account gọi [4]. Có dataset_id trong khóa để fixture không chặn sự kiện thật trùng ID. Cùng khóa mà khác nội dung được đếm là conflict và giữ bản đầu tiên.
 - **Provenance.** Mỗi raw event giữ occurred_at, received_at, source, source_ref, collection_job_id và SHA-256 của payload.
-- **Chưa có.** alert_history và ràng buộc hồ sơ đã duyệt không chồng thời gian. API mới có /health/live và /health/ready.
+- **Chưa có.** alert_history.
 
 ### Đã triển khai ở Phase 2
 
@@ -88,9 +88,30 @@ Migration 0002 thêm năm bảng: collection_checkpoints, collected_objects, ins
 - **Chỉ đọc.** Mọi client AWS đi qua danh sách thao tác đọc cố định, từ chối root và account khác cấu hình.
 - **Bí mật.** Token bị xóa, access key được băm trước khi lưu. IP, ARN, tên phiên và object key vẫn nằm trong payload.
 
+### Đã triển khai ở Phase 3
+
+Quy tắc và giới hạn nằm trong [phân tích quyền và ngữ cảnh](ANALYSIS.md). Migration 0003 mở rộng business_profiles, profile_scopes và detection_signals.
+
+- **Vòng đời hồ sơ.** draft → approved → retired. Mỗi lần sửa bản nháp tăng revision, và lệnh duyệt phải kèm revision đã xem. PostgreSQL chặn hai hồ sơ đã duyệt chồng thời gian. Hồ sơ đã thu hồi vẫn dùng để xét sự kiện trong thời gian nó có hiệu lực.
+- **Người duyệt.** Tên lấy từ cấu hình máy chủ, không nhận từ nội dung yêu cầu. Hiện chỉ có một vai trò quản trị dùng token tĩnh.
+- **Tín hiệu.** detection_signals chia theo category: configuration cho quyền dư thừa, activity cho thao tác đã ghi nhận, context cho nguồn gốc và độ đầy đủ. Tín hiệu configuration không gắn sự kiện.
+- **Đánh giá lại.** Kết quả đổi thì thêm bản ghi có input_revision lớn hơn và giữ bản cũ. Kết quả không đổi thì không ghi. no_match chỉ được ghi khi thay một kết quả cũ.
+
+API thật dưới `/api/v1`, đều cần quyền quản trị:
+
+| Phương thức và đường dẫn | Chức năng |
+| --- | --- |
+| GET /identities?dataset= | Danh sách identity, phân trang bằng cursor |
+| GET /identities/{id}/permissions | Quyền khai báo, theo nghiệp vụ và đã quan sát, trả riêng |
+| GET, POST /identities/{id}/profiles | Xem các phiên bản, tạo bản nháp |
+| POST /identities/{id}/profiles/suggest | Tạo bản nháp gợi ý |
+| POST /profiles/import?dataset= | Nhập YAML hoặc JSON |
+| GET, PUT /profiles/{id} | Xem, sửa bản nháp |
+| POST /profiles/{id}/approve, /retire | Duyệt, thu hồi |
+
 ## Hợp đồng HTTP dự kiến
 
-Tiền tố `/api/v1`, JSON, thời gian ISO 8601 UTC. Mọi truy vấn bị giới hạn theo dataset được cấp phép. Danh sách nhận cursor và limit (mặc định 25, tối đa 100), trả `{items, next_cursor}`. Các tên trong ngoặc nhọn mô tả trường, chưa phải phản hồi thật.
+Tiền tố `/api/v1`, JSON, thời gian ISO 8601 UTC. Mọi truy vấn bị giới hạn theo dataset được cấp phép. Danh sách nhận cursor và limit (mặc định 25, tối đa 100), trả `{items, next_cursor}`. Các tên trong ngoặc nhọn mô tả trường, chưa phải phản hồi thật. Riêng API hồ sơ đã có theo mục Phase 3, dùng revision thay cho version khi duyệt.
 
 | Phương thức và đường dẫn | Đầu vào → đầu ra |
 | --- | --- |

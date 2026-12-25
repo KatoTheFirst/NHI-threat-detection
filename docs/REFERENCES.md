@@ -19,6 +19,10 @@
 15. [Tạo trail bằng AWS CLI](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-create-and-update-a-trail-by-using-the-aws-cli-create-trail.html) và [bucket policy cho CloudTrail](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/create-s3-bucket-policy-for-cloudtrail.html).
 16. [Bảng giá CloudTrail](https://aws.amazon.com/cloudtrail/pricing/).
 17. [Khái niệm CloudTrail](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html) — sự kiện dịch vụ toàn cầu ghi ở us-east-1.
+18. Phần tử IAM policy: [Action](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_action.html), [Resource](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_resource.html), [Condition operators](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_condition_operators.html).
+19. [Khóa điều kiện toàn cục](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html) — aws:SourceIp không có khi yêu cầu đi qua VPC endpoint.
+20. [Permissions boundary](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html) và [thứ tự xét Allow, Deny](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-denyallow.html).
+21. [IAM policy simulator](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_testing-policies.html) — kết quả mô phỏng có thể khác môi trường thật.
 
 ## Phiên bản
 

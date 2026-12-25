@@ -9,7 +9,15 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.core.errors import NotFoundError
-from app.db.models import Dataset, DataStatus, Identity, RawEvent, Workload, WorkloadSnapshot
+from app.db.models import (
+    Dataset,
+    DataStatus,
+    IamPolicySnapshot,
+    Identity,
+    RawEvent,
+    Workload,
+    WorkloadSnapshot,
+)
 
 
 def create_dataset(
@@ -106,6 +114,41 @@ class DatasetRepository:
                     WorkloadSnapshot.collection_job_id == job_id,
                 )
                 .order_by(Workload.arn)
+            )
+        )
+
+    def find_identities(self, arn: str, aws_unique_id: str | None = None) -> list[Identity]:
+        query = select(Identity).where(Identity.dataset_id == self.dataset_id, Identity.arn == arn)
+        if aws_unique_id:
+            query = query.where(Identity.aws_unique_id == aws_unique_id)
+        return list(self.session.scalars(query))
+
+    def policy_job(self, identity_id: uuid.UUID, at: datetime) -> tuple[uuid.UUID, datetime] | None:
+        """Lần chụp policy gần nhất trước hoặc đúng `at`. Nếu không có thì lần đầu tiên sau đó."""
+        snapshot = IamPolicySnapshot
+        query = select(snapshot.collection_job_id, snapshot.observed_at).where(
+            snapshot.dataset_id == self.dataset_id, snapshot.identity_id == identity_id
+        )
+        before = query.where(snapshot.observed_at <= at).order_by(snapshot.observed_at.desc())
+        after = query.where(snapshot.observed_at > at).order_by(snapshot.observed_at)
+        for candidate in (before, after):
+            if row := self.session.execute(candidate.limit(1)).first():
+                return row[0], row[1]
+        return None
+
+    def policies_in_job(
+        self, identity_id: uuid.UUID, job_id: uuid.UUID | None
+    ) -> list[IamPolicySnapshot]:
+        snapshot = IamPolicySnapshot
+        return list(
+            self.session.scalars(
+                select(snapshot)
+                .where(
+                    snapshot.dataset_id == self.dataset_id,
+                    snapshot.identity_id == identity_id,
+                    snapshot.collection_job_id.is_not_distinct_from(job_id),
+                )
+                .order_by(snapshot.policy_type, snapshot.policy_name, snapshot.policy_arn)
             )
         )
 

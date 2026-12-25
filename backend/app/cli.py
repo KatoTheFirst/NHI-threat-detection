@@ -1,4 +1,4 @@
-"""Lệnh thu thập: `python -m app.cli --help`. In báo cáo JSON ra stdout."""
+"""Lệnh thu thập và phân tích: `python -m app.cli --help`. In báo cáo JSON ra stdout."""
 
 import argparse
 import json
@@ -11,15 +11,18 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.analysis.profiles import import_profile, parse_profile
+from app.analysis.signals import CATEGORIES, SignalRunner, list_signals
 from app.aws.access import open_access
 from app.cloudtrail.collector import TrailLocation, collect_from_s3, import_files
+from app.cloudtrail.normalizer import NORMALIZER_VERSION
 from app.core.config import Settings, get_settings
-from app.core.errors import AppError, ConfigurationError, NotFoundError
+from app.core.errors import AppError, ConfigurationError, InvalidInputError, NotFoundError
 from app.core.logging import configure_logging
 from app.db.models import CollectionCheckpoint, CollectionJob, Dataset, DataStatus, JobStatus
 from app.db.session import build_engine, build_session_factory
 from app.inventory import collect_inventory
-from app.repository import create_dataset
+from app.repository import DatasetRepository, create_dataset
 
 IMPORTABLE = (DataStatus.UNKNOWN, DataStatus.SYNTHETIC, DataStatus.SIMULATED)
 
@@ -85,10 +88,57 @@ def run_import(session: Session, settings: Settings, args: argparse.Namespace) -
     return import_files(session, dataset, args.paths)
 
 
-def show_status(session: Session, args: argparse.Namespace) -> dict:
-    dataset = session.scalar(select(Dataset).where(Dataset.name == args.dataset))
+def _existing_dataset(session: Session, name: str) -> Dataset:
+    dataset = session.scalar(select(Dataset).where(Dataset.name == name))
     if dataset is None:
         raise NotFoundError("Dataset not found")
+    return dataset
+
+
+def import_profile_file(session: Session, args: argparse.Namespace) -> dict:
+    """Luôn tạo bản nháp. Việc duyệt thực hiện qua API có xác thực."""
+    dataset = _existing_dataset(session, args.dataset)
+    file_format = "json" if args.path.suffix.lower() == ".json" else "yaml"
+    try:
+        data = args.path.read_bytes()
+    except OSError as error:
+        raise InvalidInputError(f"Cannot read file: {type(error).__name__}") from None
+    profile = import_profile(
+        DatasetRepository(session, dataset.id), parse_profile(data, file_format)
+    )
+    session.commit()
+    return {"profile_id": profile.id, "version": profile.version, "status": profile.status}
+
+
+def analyze(session: Session, args: argparse.Namespace) -> dict:
+    dataset = _existing_dataset(session, args.dataset)
+    return SignalRunner(session, dataset, NORMALIZER_VERSION).run()
+
+
+def show_signals(session: Session, args: argparse.Namespace) -> dict:
+    dataset = _existing_dataset(session, args.dataset)
+    return {
+        "dataset": dataset.name,
+        "data_status": dataset.data_status,
+        "signals": [
+            {
+                "id": s.id,
+                "type": s.rule_id,
+                "category": s.category,
+                "result": s.result,
+                "confidence": s.confidence,
+                "revision": s.input_revision,
+                "reasons": s.reasons,
+                "limitations": s.limitations,
+                "evidence": s.evidence,
+            }
+            for s in list_signals(session, dataset, args.type, args.limit)
+        ],
+    }
+
+
+def show_status(session: Session, args: argparse.Namespace) -> dict:
+    dataset = _existing_dataset(session, args.dataset)
     jobs = session.scalars(
         select(CollectionJob)
         .where(CollectionJob.dataset_id == dataset.id)
@@ -145,6 +195,15 @@ def build_parser() -> argparse.ArgumentParser:
         "--data-status", choices=[item.value for item in IMPORTABLE], default="unknown"
     )
     status = command("status", "Xem checkpoint và các lần thu thập gần nhất")
+    status.set_defaults(show=show_status)
+    profile = command("profile-import", "Nhập hồ sơ nghiệp vụ YAML hoặc JSON thành bản nháp")
+    profile.add_argument("path", type=Path)
+    profile.set_defaults(show=import_profile_file)
+    command("analyze", "Đánh giá quyền, ngữ cảnh và sinh tín hiệu").set_defaults(show=analyze)
+    signals = command("signals", "Xem các tín hiệu hiện hành")
+    signals.add_argument("--type", choices=sorted(CATEGORIES))
+    signals.add_argument("--limit", type=int, default=100)
+    signals.set_defaults(show=show_signals)
     status.add_argument("--limit", type=int, default=10)
     return parser
 
@@ -156,8 +215,8 @@ def _print(data: dict) -> None:
 def _run_once(factory: sessionmaker[Session], settings: Settings, args) -> int:
     try:
         with factory() as session:
-            if args.command == "status":
-                _print(show_status(session, args))
+            if args.run is None:
+                _print(args.show(session, args))
                 return 0
             job = args.run(session, settings, args)
             _print(job_report(job))

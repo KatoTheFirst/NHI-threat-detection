@@ -9,6 +9,10 @@ x-backend-env: &backend-env
   POSTGRES_USER: ${POSTGRES_USER:-nhi}
   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
 
+x-api-env: &api-env
+  API_ADMIN_TOKEN: ${API_ADMIN_TOKEN:-}
+  API_ADMIN_REF: ${API_ADMIN_REF:-local-admin}
+
 services:
   db:
     image: postgres:17.12-bookworm
@@ -36,7 +40,8 @@ services:
 
   backend:
     build: { context: backend, target: runtime }
-    environment: *backend-env
+    environment:
+      <<: [*backend-env, *api-env]
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     depends_on:
@@ -60,6 +65,7 @@ services:
     environment: *backend-env
     volumes:
       - ./private/cloudtrail:/import:ro
+      - ./private/profiles:/profiles:ro
     depends_on:
       migrate: { condition: service_completed_successfully }
 

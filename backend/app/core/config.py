@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     postgres_user: str = Field(default="nhi", min_length=1)
     postgres_password: SecretStr = Field(min_length=1)
 
+    # API quản trị tắt khi chưa đặt token. Tên người duyệt được ghi vào hồ sơ.
+    api_admin_token: SecretStr | None = Field(default=None, min_length=32)
+    api_admin_ref: str = Field(default="local-admin", min_length=1, max_length=128)
+
     # Thu thập AWS tắt mặc định. Credential lấy từ provider chain của Boto3, không khai báo ở đây.
     aws_collection_enabled: bool = False
     aws_profile: str | None = None

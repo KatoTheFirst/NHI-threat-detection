@@ -23,7 +23,7 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB, ExcludeConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import AccountId, Base, DatasetScoped, Sha256, dataset_fk, str_enum
@@ -70,6 +70,25 @@ class ProfileStatus(StrEnum):
     DRAFT = "draft"
     APPROVED = "approved"
     RETIRED = "retired"
+
+
+class ProfileOrigin(StrEnum):
+    DECLARED = "declared"  # người dùng khai báo
+    SUGGESTED = "suggested"  # phần mềm gợi ý từ dữ liệu quan sát, vẫn phải được duyệt
+
+
+class SignalCategory(StrEnum):
+    CONFIGURATION = "configuration"  # quyền khai báo dư thừa, chưa có hành vi nào
+    ACTIVITY = "activity"  # thao tác đã được ghi nhận
+    CONTEXT = "context"  # nguồn gốc hoặc độ đầy đủ của ngữ cảnh
+
+
+class Confidence(StrEnum):
+    """Mức chắc chắn của chính nhận định trong tín hiệu, không phải khả năng bị tấn công."""
+
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
 
 
 class SignalResult(StrEnum):
@@ -419,7 +438,16 @@ class BusinessProfile(DatasetScoped, Base):
         UniqueConstraint("identity_id", "version"),
         dataset_fk("identity_id", "identities"),
         CheckConstraint("version > 0", name="version_positive"),
-        CheckConstraint("valid_to > valid_from", name="valid_range"),
+        # Khoảng rỗng dành cho hồ sơ bị thu hồi trước khi có hiệu lực.
+        CheckConstraint("valid_to >= valid_from", name="valid_range"),
+        CheckConstraint("revision > 0", name="revision_positive"),
+        ExcludeConstraint(
+            ("identity_id", "="),
+            (func.tstzrange(text("valid_from"), text("valid_to")), "&&"),
+            where=text("status <> 'draft'"),
+            using="gist",
+            name="ex_business_profiles_effective_period",
+        ),
         CheckConstraint(
             "status = 'draft' OR (approver_ref IS NOT NULL AND approved_at IS NOT NULL "
             "AND valid_from IS NOT NULL)",
@@ -437,7 +465,28 @@ class BusinessProfile(DatasetScoped, Base):
     approved_at: Mapped[datetime | None]
     valid_from: Mapped[datetime | None]
     valid_to: Mapped[datetime | None]
-    scopes: Mapped[list["ProfileScope"]] = relationship(cascade="all, delete-orphan")
+    # Tăng mỗi lần sửa, để người duyệt không duyệt nhầm nội dung vừa bị thay.
+    revision: Mapped[int] = mapped_column(default=1, server_default=text("1"))
+    origin: Mapped[ProfileOrigin] = mapped_column(
+        str_enum(ProfileOrigin, "origin"),
+        default=ProfileOrigin.DECLARED,
+        server_default=ProfileOrigin.DECLARED.value,
+    )
+    # Căn cứ của gợi ý, giữ riêng khỏi phần người dùng xác nhận.
+    suggestion_basis: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'::jsonb"))
+    expected_workloads: Mapped[list] = mapped_column(
+        default=list, server_default=text("'[]'::jsonb")
+    )
+    approved_cidrs: Mapped[list] = mapped_column(default=list, server_default=text("'[]'::jsonb"))
+    approved_vpc_endpoints: Mapped[list] = mapped_column(
+        default=list, server_default=text("'[]'::jsonb")
+    )
+    expected_user_agents: Mapped[list] = mapped_column(
+        default=list, server_default=text("'[]'::jsonb")
+    )
+    scopes: Mapped[list["ProfileScope"]] = relationship(
+        cascade="all, delete-orphan", order_by="ProfileScope.position"
+    )
 
 
 class ProfileScope(Base):
@@ -455,6 +504,7 @@ class ProfileScope(Base):
     business_profile_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("business_profiles.id", ondelete="CASCADE"), index=True
     )
+    position: Mapped[int] = mapped_column(default=0, server_default=text("0"))
     workload_arn: Mapped[str | None] = mapped_column(String(2048))
     action: Mapped[str] = mapped_column(String(128))
     bucket: Mapped[str] = mapped_column(String(255))
@@ -504,7 +554,10 @@ alert_signals = Table(
 
 
 class DetectionSignal(DatasetScoped, Base):
-    """Kết quả một quy tắc trên một sự kiện. Thiếu căn cứ thì phải kèm lý do."""
+    """Kết quả một quy tắc trên một sự kiện hoặc trên cấu hình của một identity.
+
+    Đánh giá lại với đầu vào mới tạo bản ghi có input_revision lớn hơn, bản cũ được giữ.
+    """
 
     __tablename__ = "detection_signals"
     __table_args__ = (
@@ -516,18 +569,44 @@ class DetectionSignal(DatasetScoped, Base):
         dataset_fk("normalized_event_id", "normalized_events"),
         dataset_fk("business_profile_id", "business_profiles"),
         dataset_fk("behavioral_profile_id", "behavioral_profiles"),
+        dataset_fk("identity_id", "identities"),
+        Index(
+            "uq_detection_signals_configuration",
+            "identity_id",
+            "rule_id",
+            "rule_version",
+            "input_revision",
+            unique=True,
+            postgresql_where=text("normalized_event_id IS NULL"),
+        ),
+        CheckConstraint(
+            "normalized_event_id IS NOT NULL OR identity_id IS NOT NULL", name="has_subject"
+        ),
+        CheckConstraint(
+            "category <> 'configuration' OR normalized_event_id IS NULL",
+            name="configuration_has_no_event",
+        ),
+        CheckConstraint(
+            "category <> 'activity' OR normalized_event_id IS NOT NULL", name="activity_has_event"
+        ),
         CheckConstraint("jsonb_typeof(reasons) = 'array'", name="reasons_is_array"),
         CheckConstraint("result = 'no_match' OR reasons <> '[]'::jsonb", name="reasons_required"),
     )  # fmt: skip
 
-    normalized_event_id: Mapped[uuid.UUID]
+    normalized_event_id: Mapped[uuid.UUID | None]
+    identity_id: Mapped[uuid.UUID | None]
     business_profile_id: Mapped[uuid.UUID | None]
     behavioral_profile_id: Mapped[uuid.UUID | None]
-    rule_id: Mapped[str] = mapped_column(String(32))
+    category: Mapped[SignalCategory] = mapped_column(str_enum(SignalCategory, "category"))
+    rule_id: Mapped[str] = mapped_column(String(64))
     rule_version: Mapped[str] = mapped_column(String(32))
     input_revision: Mapped[int] = mapped_column(default=1)
+    content_digest: Mapped[str] = mapped_column(Sha256)
     result: Mapped[SignalResult] = mapped_column(str_enum(SignalResult, "result"))
+    confidence: Mapped[Confidence | None] = mapped_column(str_enum(Confidence, "confidence"))
     reasons: Mapped[list] = mapped_column(default=list, server_default=text("'[]'::jsonb"))
+    evidence: Mapped[dict] = mapped_column(default=dict, server_default=text("'{}'::jsonb"))
+    limitations: Mapped[list] = mapped_column(default=list, server_default=text("'[]'::jsonb"))
 
 
 class Alert(DatasetScoped, Base):

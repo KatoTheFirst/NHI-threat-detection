@@ -1,0 +1,29 @@
+# SYNTHETIC. Hồ sơ mẫu. Account, role, instance và bucket đều là ví dụ.
+# Tệp nhập vào luôn thành bản nháp. Trạng thái duyệt không thể khai trong tệp.
+identity_arn: arn:aws:iam::111122223333:role/lab/reader
+purpose: Đọc báo cáo hằng ngày để tạo bản tổng hợp
+
+# Mỗi dòng là một tổ hợp được phép. Action phải ghi đầy đủ, không dùng ký tự đại diện.
+# Hỗ trợ: s3:GetObject, s3:GetObjectVersion, s3:PutObject, s3:DeleteObject,
+#         s3:DeleteObjectVersion, s3:ListBucket (không có prefix).
+scopes:
+  - action: s3:GetObject
+    bucket: synthetic-example-bucket
+    prefix: reports/          # nhớ dấu / cuối, nếu không reports-old/ cũng khớp
+  - action: s3:PutObject
+    bucket: synthetic-example-bucket
+    prefix: summaries/
+    workload_arn: arn:aws:ec2:us-east-1:111122223333:instance/i-00000000000000001
+    utc_hour_start: 1         # khoảng [1, 5) giờ UTC
+    utc_hour_end: 5
+
+expected_workloads:
+  - arn:aws:ec2:us-east-1:111122223333:instance/i-00000000000000001
+
+# Bỏ trống nếu chưa xác định được.
+approved_cidrs: [192.0.2.0/24]
+approved_vpc_endpoints: [vpce-00000000000000001]
+expected_user_agents: ["*synthetic-agent*"]   # chỉ để tham khảo
+
+valid_from: 2026-01-01T00:00:00Z
+# valid_to: 2027-01-01T00:00:00Z

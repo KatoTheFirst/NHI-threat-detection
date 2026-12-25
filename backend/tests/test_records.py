@@ -106,6 +106,8 @@ def test_create_and_read_every_record_type(session, repository, identity, raw_ev
             business_profile_id=business.id,
             behavioral_profile_id=behavioral.id,
             rule_id="test",
+            category="context",
+            content_digest="0" * 64,
             rule_version="test",
             result=SignalResult.INSUFFICIENT_EVIDENCE,
             reasons=["behavioral_coverage_unknown"],
@@ -212,7 +214,11 @@ def test_dataset_status_rules(session):
         ),
         (
             lambda i, e: BusinessProfile(
-                identity_id=i.id, version=1, purpose="x", valid_from=NOW, valid_to=NOW
+                identity_id=i.id,
+                version=1,
+                purpose="x",
+                valid_from=NOW,
+                valid_to=NOW - timedelta(1),
             ),
             "valid_range",
         ),
@@ -258,6 +264,8 @@ def test_signal_without_enough_evidence_needs_a_reason(repository, raw_event):
             DetectionSignal(
                 normalized_event_id=event.id,
                 rule_id="test",
+                category="context",
+                content_digest="0" * 64,
                 rule_version="test",
                 result=SignalResult.UNKNOWN,
             )

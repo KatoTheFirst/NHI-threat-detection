@@ -41,7 +41,7 @@ def _check_document(document: dict[str, Any]) -> dict[str, Any]:
     return document
 
 
-def _no_nul(value: str) -> str:
+def no_nul(value: str) -> str:
     if "\x00" in value:
         raise ValueError("value contains a NUL character")
     return value
@@ -62,7 +62,7 @@ def _text(max_length: int) -> Any:
     return Annotated[
         str,
         StringConstraints(strip_whitespace=True, min_length=1, max_length=max_length),
-        AfterValidator(_no_nul),
+        AfterValidator(no_nul),
     ]
 
 

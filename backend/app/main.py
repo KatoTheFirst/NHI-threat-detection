@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from app.api.errors import register_error_handlers
 from app.api.health import router as health_router
 from app.api.middleware import RequestContextMiddleware
+from app.api.profiles import router as profiles_router
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging
 from app.db.session import build_engine, build_session_factory
@@ -28,9 +29,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         engine.dispose()
 
     app = FastAPI(title="NHI Threat Detection API", version="0.1.0", lifespan=lifespan)
+    app.state.settings = settings
     app.state.session_factory = build_session_factory(engine)
     app.state.schema_head = ScriptDirectory.from_config(Config(ALEMBIC_INI)).get_current_head()
     app.add_middleware(RequestContextMiddleware)
     register_error_handlers(app)
     app.include_router(health_router, prefix="/api/v1")
+    app.include_router(profiles_router, prefix="/api/v1")
     return app
