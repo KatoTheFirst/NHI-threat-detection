@@ -1,0 +1,22 @@
+# Dùng cùng compose.yaml ở gốc:
+#   docker compose -f compose.yaml -f lab/compose.yaml run --rm lab plan
+services:
+  lab:
+    profiles: [lab]
+    build: { context: lab, target: lab }
+    environment:
+      HOME: /home/lab
+      LAB_AWS_PROFILE: ${LAB_AWS_PROFILE:-}
+      AWS_EXPECTED_ACCOUNT_ID: ${AWS_EXPECTED_ACCOUNT_ID:-}
+      API_ADMIN_TOKEN: ${API_ADMIN_TOKEN:-}
+    volumes:
+      - ./private/lab:/lab-private
+      - type: bind
+        source: ${AWS_CONFIG_DIR:-~/.aws}
+        target: /home/lab/.aws
+        read_only: true
+        bind: { create_host_path: false }
+
+  lab-test:
+    profiles: [lab]
+    build: { context: lab, target: test }

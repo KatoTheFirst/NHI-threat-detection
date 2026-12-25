@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## Phase 8 — Lab thực nghiệm AWS (chưa chạy)
+
+- Thêm CloudFormation template và script tạo, chạy, chấm, lưu bằng chứng, dọn lab.
+- Thêm tám ca kiểm thử với kỳ vọng viết trước khi chạy. Mọi ca đang là NOT_RUN.
+- Thêm ước tính chi phí từ AWS Price List, lịch chạy và danh sách ảnh cần chụp.
+- Chưa tạo tài nguyên AWS nào.
+
 ## Phase 7 — Tích hợp hệ thống
 
 - Khởi động toàn bộ sản phẩm bằng một lệnh Compose, có health check và giới hạn dung lượng log cho mọi dịch vụ.

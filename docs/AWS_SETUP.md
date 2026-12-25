@@ -6,6 +6,8 @@ Quy trình này viết theo tài liệu AWS. Trên sandbox mới chạy thử b�
 
 Thay các giá trị trong ngoặc nhọn. Không ghi giá trị thật vào Git.
 
+Để kiểm chứng sản phẩm, dùng [lab thực nghiệm](LAB.md): script tạo sẵn trail, bucket và role chỉ đọc. Các bước dưới đây dành cho trường hợp tự cấu hình.
+
 ## 1. Bật CloudTrail
 
 1. Tạo bucket riêng cho log, giữ Block Public Access. Gắn bucket policy cho phép CloudTrail ghi theo [mẫu của AWS](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/create-s3-bucket-policy-for-cloudtrail.html).

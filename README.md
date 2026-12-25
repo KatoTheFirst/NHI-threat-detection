@@ -32,6 +32,7 @@ Mở <http://127.0.0.1:8088> và đăng nhập bằng `API_ADMIN_TOKEN`. Ở Liv
 | [Vận hành](docs/DEPLOYMENT.md) | Các dịch vụ, cập nhật, sao lưu, log, giới hạn triển khai |
 | [Sử dụng](docs/USER_GUIDE.md) | Quy trình từ log tới cảnh báo, từng trang dashboard, kịch bản trình diễn |
 | [Kết nối AWS](docs/AWS_SETUP.md) | Quyền chỉ đọc, CloudTrail, thu thập theo lịch |
+| [Lab thực nghiệm](docs/LAB.md) | Kịch bản kiểm chứng trên sandbox, chi phí, bằng chứng. Chưa chạy |
 
 ## Kiểm thử
 
@@ -41,6 +42,7 @@ Mở <http://127.0.0.1:8088> và đăng nhập bằng `API_ADMIN_TOKEN`. Ở Liv
 | Định dạng mã backend | `docker compose run --build --rm test sh -c "ruff check --no-cache . && ruff format --no-cache --check ."` |
 | Giao diện | Trong `frontend/`: `npm ci`, `npm run lint`, `npm test`, `npm run build` |
 | Tích hợp toàn hệ thống | `python scripts/integration_test.py`, thêm `--browser` để kiểm tra cả dashboard |
+| Script lab | `docker compose -f compose.yaml -f lab/compose.yaml run --build --rm lab-test` |
 
 Kiểm thử tích hợp mất khoảng hai đến ba phút, dùng dự án Compose, cổng và volume riêng, không đọc credential AWS.
 

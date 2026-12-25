@@ -1,5 +1,12 @@
 # Trạng thái dự án
 
+## Phase 8 — Lab đã sẵn sàng, chưa chạy
+
+- Đã có template, script và tám ca kiểm thử. Thiết kế, chi phí, lịch chạy và phần chưa kiểm chứng nằm trong [lab thực nghiệm](LAB.md).
+- **Chưa tạo tài nguyên AWS nào. Mọi ca TC01 đến TC08 là NOT_RUN.** Việc tạo tài nguyên chờ chủ dự án duyệt chi phí, khoảng 3,3 USD cho 7 ngày.
+- Đã chạy trên sandbox ngày 2026-12-25, chỉ đọc: xác minh account, kiểm tra không có trail hay lab nào khác.
+- 59 ca kiểm thử của script lab đạt, cfn-lint đạt.
+
 ## Phase 7 — Hoàn thành tích hợp, dùng trên máy cục bộ
 
 Toàn bộ sản phẩm khởi động bằng `docker compose up --build -d --wait`. Một tệp CloudTrail thả vào inbox tự đi hết luồng tới cảnh báo trên dashboard. Thiết kế nằm ở [kiến trúc](ARCHITECTURE.md#đã-triển-khai-ở-phase-7).
@@ -38,7 +45,7 @@ Chưa có: phân quyền nhiều người dùng, HTTPS, tự xóa dữ liệu c�
 
 ## Kiểm chứng trên sandbox
 
-Trong Phase 3 đã chạy bằng lệnh thủ công, chỉ đọc: GetCallerIdentity, GetAccountAuthorizationDetails và DescribeInstances ở ap-southeast-1 và us-east-1. Phase 7 không gọi AWS. Dataset có trạng thái unknown vì chưa đối chiếu độc lập.
+Trong Phase 3 đã chạy bằng lệnh thủ công, chỉ đọc: GetCallerIdentity, GetAccountAuthorizationDetails và DescribeInstances ở ap-southeast-1 và us-east-1. Phase 7 không gọi AWS. Phase 8 chỉ gọi GetCallerIdentity, DescribeTrails và DescribeStacks. Dataset có trạng thái unknown vì chưa đối chiếu độc lập.
 
 Còn cần kiểm chứng:
 
@@ -58,7 +65,7 @@ Còn cần kiểm chứng:
 
 Đọc [quy tắc](../AGENTS.md), [đặc tả](PROJECT_SPEC.md), [kiến trúc](ARCHITECTURE.md), [mô hình đe dọa](THREAT_MODEL.md) và [lộ trình](ROADMAP.md). Hướng dẫn: [cài đặt](INSTALLATION.md), [vận hành](DEPLOYMENT.md), [sử dụng](USER_GUIDE.md), [kết nối AWS](AWS_SETUP.md). Khi liên quan, xem [phân tích quyền](ANALYSIS.md), [baseline hành vi](BEHAVIOR.md), [Detection Engine](DETECTION.md), [nguồn dữ liệu](DATA_SOURCES.md), [nguồn](REFERENCES.md), [ghi chú báo cáo](REPORT_NOTES.md) và [nhật ký](../CHANGELOG.md).
 
-Phase tiếp theo là Phase 8, lab sandbox và đánh giá, chỉ bắt đầu theo yêu cầu mới.
+Việc tiếp theo của Phase 8 là chạy lab theo [lịch](LAB.md#lịch-chạy) sau khi được duyệt chi phí. Sau mỗi lần chạy, cập nhật bảng kết quả từ summary.md.
 
 ## Commit và push
 

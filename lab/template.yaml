@@ -1,0 +1,322 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: NHI Threat Detection lab. Synthetic data only. Delete with lab.py destroy.
+
+Parameters:
+  LabId:
+    Type: String
+    AllowedPattern: "[a-z0-9]{8}"
+  OperatorArn:
+    Type: String
+    Description: IAM user or role allowed to assume the monitoring role.
+  Deadline:
+    Type: Number
+    Description: Unix time after which the instances terminate themselves.
+  ImageId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64
+
+Resources:
+  # Lưu trữ
+  DataBucket:
+    Type: AWS::S3::Bucket
+    Properties: &private-bucket
+      BucketName: !Sub "nhi-lab-${LabId}-data"
+      PublicAccessBlockConfiguration: &block-public
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration: &expire
+        Rules: [{ Id: expire, Status: Enabled, ExpirationInDays: 30 }]
+      Tags: &tags
+        - { Key: nhi-lab, Value: !Ref LabId }
+
+  RestrictedBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "nhi-lab-${LabId}-restricted"
+      PublicAccessBlockConfiguration: *block-public
+      LifecycleConfiguration: *expire
+      Tags: *tags
+
+  TrailBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "nhi-lab-${LabId}-trail"
+      PublicAccessBlockConfiguration: *block-public
+      LifecycleConfiguration: *expire
+      Tags: *tags
+
+  TrailBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref TrailBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AWSCloudTrailAclCheck
+            Effect: Allow
+            Principal: { Service: cloudtrail.amazonaws.com }
+            Action: s3:GetBucketAcl
+            Resource: !GetAtt TrailBucket.Arn
+            Condition:
+              StringEquals:
+                aws:SourceArn: !Sub "arn:${AWS::Partition}:cloudtrail:${AWS::Region}:${AWS::AccountId}:trail/nhi-lab-${LabId}"
+          - Sid: AWSCloudTrailWrite
+            Effect: Allow
+            Principal: { Service: cloudtrail.amazonaws.com }
+            Action: s3:PutObject
+            Resource: !Sub "${TrailBucket.Arn}/AWSLogs/${AWS::AccountId}/*"
+            Condition:
+              StringEquals:
+                s3:x-amz-acl: bucket-owner-full-control
+                aws:SourceArn: !Sub "arn:${AWS::Partition}:cloudtrail:${AWS::Region}:${AWS::AccountId}:trail/nhi-lab-${LabId}"
+
+  Trail:
+    Type: AWS::CloudTrail::Trail
+    DependsOn: TrailBucketPolicy
+    Properties:
+      TrailName: !Sub "nhi-lab-${LabId}"
+      S3BucketName: !Ref TrailBucket
+      IsLogging: true
+      # Sự kiện IAM được ghi ở us-east-1 nên trail phải là nhiều Region.
+      IsMultiRegionTrail: true
+      IncludeGlobalServiceEvents: true
+      EnableLogFileValidation: true
+      AdvancedEventSelectors:
+        - Name: Management write events
+          FieldSelectors:
+            - { Field: eventCategory, Equals: [Management] }
+            - { Field: readOnly, Equals: ["false"] }
+        - Name: Object events of the two lab buckets
+          FieldSelectors:
+            - { Field: eventCategory, Equals: [Data] }
+            - { Field: resources.type, Equals: ["AWS::S3::Object"] }
+            - Field: resources.ARN
+              StartsWith:
+                - !Sub "${DataBucket.Arn}/"
+                - !Sub "${RestrictedBucket.Arn}/"
+      Tags: *tags
+
+  # Mạng riêng của lab, không có cổng vào
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.77.0.0/24
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags: &named-tags
+        - { Key: nhi-lab, Value: !Ref LabId }
+        - { Key: Name, Value: !Sub "nhi-lab-${LabId}" }
+
+  Gateway:
+    Type: AWS::EC2::InternetGateway
+    Properties: { Tags: *named-tags }
+
+  GatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties: { VpcId: !Ref Vpc, InternetGatewayId: !Ref Gateway }
+
+  # Workload chính đi S3 qua gateway endpoint, workload thứ hai thì không. Đây là khác biệt về
+  # ngữ cảnh mạng mà TC04 cần.
+  PrimaryRoutes:
+    Type: AWS::EC2::RouteTable
+    Properties: { VpcId: !Ref Vpc, Tags: *named-tags }
+  SecondaryRoutes:
+    Type: AWS::EC2::RouteTable
+    Properties: { VpcId: !Ref Vpc, Tags: *named-tags }
+  PrimaryInternet:
+    Type: AWS::EC2::Route
+    DependsOn: GatewayAttachment
+    Properties: { RouteTableId: !Ref PrimaryRoutes, DestinationCidrBlock: 0.0.0.0/0, GatewayId: !Ref Gateway }
+  SecondaryInternet:
+    Type: AWS::EC2::Route
+    DependsOn: GatewayAttachment
+    Properties: { RouteTableId: !Ref SecondaryRoutes, DestinationCidrBlock: 0.0.0.0/0, GatewayId: !Ref Gateway }
+  PrimarySubnet:
+    Type: AWS::EC2::Subnet
+    Properties: { VpcId: !Ref Vpc, CidrBlock: 10.77.0.0/26, MapPublicIpOnLaunch: true, Tags: *named-tags }
+  SecondarySubnet:
+    Type: AWS::EC2::Subnet
+    Properties: { VpcId: !Ref Vpc, CidrBlock: 10.77.0.64/26, MapPublicIpOnLaunch: true, Tags: *named-tags }
+  PrimaryAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: { SubnetId: !Ref PrimarySubnet, RouteTableId: !Ref PrimaryRoutes }
+  SecondaryAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: { SubnetId: !Ref SecondarySubnet, RouteTableId: !Ref SecondaryRoutes }
+
+  S3Endpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      VpcId: !Ref Vpc
+      ServiceName: !Sub "com.amazonaws.${AWS::Region}.s3"
+      VpcEndpointType: Gateway
+      RouteTableIds: [!Ref PrimaryRoutes]
+
+  SecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: NHI lab, no inbound access
+      VpcId: !Ref Vpc
+      SecurityGroupEgress:
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: AWS APIs }
+      Tags: *named-tags
+
+  # Danh tính của workload
+  WorkloadRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "nhi-lab-${LabId}-backup"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ec2.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        # Để chạy lệnh qua Systems Manager, không mở SSH.
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore"
+      Policies:
+        - PolicyName: backup-job
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - { Effect: Allow, Action: s3:GetObject, Resource: !Sub "${DataBucket.Arn}/business/*" }
+              - { Effect: Allow, Action: s3:PutObject, Resource: !Sub "${DataBucket.Arn}/backups/*" }
+        # Cố ý dư thừa so với nghiệp vụ, phục vụ TC02, TC03, TC06 và TC07.
+        - PolicyName: deliberate-excess
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - { Effect: Allow, Action: s3:GetObject, Resource: !Sub "${RestrictedBucket.Arn}/*" }
+              - { Effect: Allow, Action: s3:GetObject, Resource: !Sub "${DataBucket.Arn}/reports/*" }
+              - { Effect: Allow, Action: s3:DeleteObject, Resource: !Sub "${DataBucket.Arn}/backups/tc06/*" }
+      Tags: *tags
+
+  WorkloadProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      InstanceProfileName: !Sub "nhi-lab-${LabId}-backup"
+      Roles: [!Ref WorkloadRole]
+
+  # Danh tính chỉ đọc của sản phẩm
+  MonitorRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "nhi-lab-${LabId}-monitor"
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { AWS: !Ref OperatorArn }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: read-only-collection
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ReadInventory
+                Effect: Allow
+                Action:
+                  - iam:GetAccountAuthorizationDetails
+                  - iam:GetInstanceProfile
+                  - iam:GetPolicy
+                  - iam:GetPolicyVersion
+                  - ec2:DescribeInstances
+                Resource: "*"
+              - Sid: ListTrailLogs
+                Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt TrailBucket.Arn
+                Condition:
+                  StringLike: { "s3:prefix": !Sub "AWSLogs/${AWS::AccountId}/CloudTrail/*" }
+              - Sid: ReadTrailLogs
+                Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub "${TrailBucket.Arn}/AWSLogs/${AWS::AccountId}/CloudTrail/*"
+      Tags: *tags
+
+  # Workload
+  PrimaryInstance:
+    Type: AWS::EC2::Instance
+    DependsOn: [PrimaryInternet, PrimaryAssociation, S3Endpoint]
+    Properties:
+      ImageId: !Ref ImageId
+      InstanceType: t4g.micro
+      IamInstanceProfile: !Ref WorkloadProfile
+      SubnetId: !Ref PrimarySubnet
+      SecurityGroupIds: [!Ref SecurityGroup]
+      # Máy tự tắt khi quá hạn, và tắt từ bên trong nghĩa là xóa máy, nên phí dừng lại.
+      InstanceInitiatedShutdownBehavior: terminate
+      MetadataOptions: &imdsv2 { HttpTokens: required, HttpEndpoint: enabled }
+      BlockDeviceMappings: &disk
+        - DeviceName: /dev/xvda
+          Ebs: { VolumeSize: 8, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true }
+      UserData:
+        Fn::Base64: !Sub
+          - &setup |
+            #!/bin/bash
+            set -eu
+            mkdir -p /opt/nhi-lab
+            cat > /opt/nhi-lab/backup.sh <<'SCRIPT'
+            #!/bin/bash
+            # Sao luu du lieu gia lap: doc 6 tep, ghi 6 ban sao. Tham so 1 la nhan cua lan chay.
+            set -u
+            export AWS_SDK_UA_APP_ID="nhi-lab-${!1:-baseline}" AWS_DEFAULT_REGION=${AWS::Region}
+            work=$(mktemp -d); stamp=$(date -u +%Y-%m-%d/%H%M%S)
+            for i in 1 2 3 4 5 6; do
+              aws s3api get-object --bucket ${DataBucket} --key business/file-$i.csv "$work/$i" >/dev/null
+              aws s3api put-object --bucket ${DataBucket} --key "backups/$stamp/file-$i.csv" --body "$work/$i" >/dev/null
+            done
+            rm -rf "$work"
+            SCRIPT
+            chmod 755 /opt/nhi-lab/backup.sh
+            cat > /opt/nhi-lab/deadline.sh <<'SCRIPT'
+            #!/bin/bash
+            [ "$(date +%s)" -lt ${Deadline} ] || shutdown -h now
+            SCRIPT
+            chmod 755 /opt/nhi-lab/deadline.sh
+            unit() {
+              printf '[Service]\nType=oneshot\nExecStart=%s\n' "$2" > "/etc/systemd/system/$1.service"
+              printf '[Timer]\nOnCalendar=%s\n[Install]\nWantedBy=timers.target\n' "$3" > "/etc/systemd/system/$1.timer"
+              systemctl daemon-reload
+              systemctl enable --now "$1.timer"
+            }
+            unit nhi-lab-deadline /opt/nhi-lab/deadline.sh '*:0/10'
+            if [ "${Schedule}" = on ]; then unit nhi-lab-backup /opt/nhi-lab/backup.sh '*:10'; fi
+          - { Schedule: "on" }
+      Tags:
+        - { Key: nhi-lab, Value: !Ref LabId }
+        - { Key: Name, Value: !Sub "nhi-lab-${LabId}-backup-server" }
+
+  SecondaryInstance:
+    Type: AWS::EC2::Instance
+    DependsOn: [SecondaryInternet, SecondaryAssociation]
+    Properties:
+      ImageId: !Ref ImageId
+      InstanceType: t4g.micro
+      IamInstanceProfile: !Ref WorkloadProfile
+      SubnetId: !Ref SecondarySubnet
+      SecurityGroupIds: [!Ref SecurityGroup]
+      InstanceInitiatedShutdownBehavior: terminate
+      MetadataOptions: *imdsv2
+      BlockDeviceMappings: *disk
+      UserData:
+        Fn::Base64: !Sub
+          - *setup
+          - { Schedule: "off" }
+      Tags:
+        - { Key: nhi-lab, Value: !Ref LabId }
+        - { Key: Name, Value: !Sub "nhi-lab-${LabId}-other-server" }
+
+Outputs:
+  DataBucket: { Value: !Ref DataBucket }
+  RestrictedBucket: { Value: !Ref RestrictedBucket }
+  TrailBucket: { Value: !Ref TrailBucket }
+  WorkloadRoleArn: { Value: !GetAtt WorkloadRole.Arn }
+  MonitorRoleArn: { Value: !GetAtt MonitorRole.Arn }
+  PrimaryInstance: { Value: !Ref PrimaryInstance }
+  SecondaryInstance: { Value: !Ref SecondaryInstance }
+  S3Endpoint: { Value: !Ref S3Endpoint }

@@ -1,0 +1,7 @@
+*
+!*.py
+!template.yaml
+!requirements*.txt
+!pyproject.toml
+!tests
+**/__pycache__
