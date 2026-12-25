@@ -93,11 +93,17 @@ def test_create_and_read_every_record_type(session, repository, identity, raw_ev
     behavioral = repository.add(
         BehavioralProfile(
             identity_id=identity.id,
+            segment="unresolved",
+            version=1,
             model_version="test",
             window_start=NOW - timedelta(days=1),
             window_end=NOW,
             sample_count=0,
-            counts={},
+            params={},
+            features={},
+            learning_input={},
+            excluded={},
+            content_digest="0" * 64,
         )
     )
     signal = repository.add(
@@ -107,6 +113,7 @@ def test_create_and_read_every_record_type(session, repository, identity, raw_ev
             behavioral_profile_id=behavioral.id,
             rule_id="test",
             category="context",
+            subject_key="test",
             content_digest="0" * 64,
             rule_version="test",
             result=SignalResult.INSUFFICIENT_EVIDENCE,
@@ -265,6 +272,7 @@ def test_signal_without_enough_evidence_needs_a_reason(repository, raw_event):
                 normalized_event_id=event.id,
                 rule_id="test",
                 category="context",
+                subject_key="test",
                 content_digest="0" * 64,
                 rule_version="test",
                 result=SignalResult.UNKNOWN,

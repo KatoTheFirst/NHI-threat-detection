@@ -24,6 +24,11 @@
 20. [Permissions boundary](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html) và [thứ tự xét Allow, Deny](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-denyallow.html).
 21. [IAM policy simulator](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_testing-policies.html) — kết quả mô phỏng có thể khác môi trường thật.
 
+## Thống kê
+
+22. NIST/SEMATECH e-Handbook of Statistical Methods, [Detection of Outliers](https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm) — modified z-score và ngưỡng 3,5, dẫn theo Iglewicz và Hoaglin.
+23. NIST/SEMATECH e-Handbook of Statistical Methods, [Measures of Scale](https://www.itl.nist.gov/div898/handbook/eda/section3/eda356.htm) — định nghĩa MAD và ảnh hưởng của phần đuôi.
+
 ## Phiên bản
 
 - [Python](https://www.python.org/downloads/), [PostgreSQL](https://www.postgresql.org/support/versioning/), [Node.js](https://nodejs.org/en/about/previous-releases), [Docker Compose](https://github.com/docker/compose/releases/tag/v5.8.1).

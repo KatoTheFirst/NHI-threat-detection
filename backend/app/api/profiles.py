@@ -85,7 +85,7 @@ class ApproveInput(InputModel):
     replace_current: bool = False
 
 
-def _identity(session: Session, identity_id: uuid.UUID) -> tuple[Identity, DatasetRepository]:
+def find_identity(session: Session, identity_id: uuid.UUID) -> tuple[Identity, DatasetRepository]:
     identity = session.get(Identity, identity_id)
     if identity is None:
         raise NotFoundError("Identity not found")
@@ -126,7 +126,7 @@ def get_permissions(
     session: Db, identity_id: uuid.UUID, at: AwareDatetime | None = None
 ) -> dict[str, Any]:
     """Quyền khai báo, quyền theo nghiệp vụ và thao tác đã quan sát, trả riêng từng phần."""
-    identity, repository = _identity(session, identity_id)
+    identity, repository = find_identity(session, identity_id)
     moment = at or datetime.now(UTC)
     profile = profiles.effective_profile(session, identity.id, moment)
     return permission_report(repository, identity.id, profile, moment, NORMALIZER_VERSION)
@@ -134,7 +134,7 @@ def get_permissions(
 
 @router.get("/identities/{identity_id}/profiles")
 def list_profiles(session: Db, identity_id: uuid.UUID) -> list[ProfileOut]:
-    _identity(session, identity_id)
+    find_identity(session, identity_id)
     return list(
         session.scalars(
             select(BusinessProfile)
@@ -146,7 +146,7 @@ def list_profiles(session: Db, identity_id: uuid.UUID) -> list[ProfileOut]:
 
 @router.post("/identities/{identity_id}/profiles", status_code=201)
 def create_profile(session: Db, identity_id: uuid.UUID, body: profiles.ProfileInput) -> ProfileOut:
-    identity, repository = _identity(session, identity_id)
+    identity, repository = find_identity(session, identity_id)
     profile = profiles.create_draft(repository, identity, body)
     session.commit()
     return profile
@@ -155,7 +155,7 @@ def create_profile(session: Db, identity_id: uuid.UUID, body: profiles.ProfileIn
 @router.post("/identities/{identity_id}/profiles/suggest", status_code=201)
 def suggest_profile(session: Db, identity_id: uuid.UUID) -> ProfileOut:
     """Tạo bản nháp từ dữ liệu quan sát. Bản nháp không có hiệu lực cho tới khi được duyệt."""
-    identity, repository = _identity(session, identity_id)
+    identity, repository = find_identity(session, identity_id)
     profile = profiles.suggest(repository, identity, NORMALIZER_VERSION)
     session.commit()
     return profile

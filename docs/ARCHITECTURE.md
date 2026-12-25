@@ -1,6 +1,6 @@
 # Kiến trúc dự kiến
 
-Một backend Python chia module, một tiến trình worker theo lô dùng chung mã nghiệp vụ, một API FastAPI và một PostgreSQL. Cách này cho phép kiểm thử từng bước bằng đầu vào cố định và dùng giao dịch cục bộ. React chỉ gọi API. Experimental Lab chạy tách biệt. Phần đã có nằm ở mục [Phase 1](#đã-triển-khai-ở-phase-1), [Phase 2](#đã-triển-khai-ở-phase-2) và [Phase 3](#đã-triển-khai-ở-phase-3).
+Một backend Python chia module, một tiến trình worker theo lô dùng chung mã nghiệp vụ, một API FastAPI và một PostgreSQL. Cách này cho phép kiểm thử từng bước bằng đầu vào cố định và dùng giao dịch cục bộ. React chỉ gọi API. Experimental Lab chạy tách biệt. Phần đã có nằm ở mục [Phase 1](#đã-triển-khai-ở-phase-1), [Phase 2](#đã-triển-khai-ở-phase-2), [Phase 3](#đã-triển-khai-ở-phase-3) và [Phase 4](#đã-triển-khai-ở-phase-4).
 
 ## Luồng dữ liệu và trách nhiệm
 
@@ -108,6 +108,18 @@ API thật dưới `/api/v1`, đều cần quyền quản trị:
 | POST /profiles/import?dataset= | Nhập YAML hoặc JSON |
 | GET, PUT /profiles/{id} | Xem, sửa bản nháp |
 | POST /profiles/{id}/approve, /retire | Duyệt, thu hồi |
+
+### Đã triển khai ở Phase 4
+
+Thuật toán nằm trong [baseline hành vi](BEHAVIOR.md). Migration 0004 mở rộng behavioral_profiles và đổi khóa của detection_signals.
+
+- **behavioral_profiles** có segment (workload hoặc unresolved), version, trạng thái duyệt, đặc trưng, tham số, đầu vào học và số sự kiện bị loại. PostgreSQL chặn hai baseline đã duyệt chồng thời gian và chặn hiệu lực nằm trong giai đoạn học.
+- **subject_key** xác định đối tượng của tín hiệu: sự kiện, identity, khung giờ hoặc baseline. Khóa này thay hai khóa duy nhất của Phase 3.
+- **category behavior** tách tín hiệu lịch sử khỏi tín hiệu nghiệp vụ và cấu hình.
+- **Thứ tự phân tích.** Tín hiệu ngữ cảnh chạy trước, tín hiệu hành vi chạy sau. Dựng và duyệt baseline luôn chạy phân tích trước để loại sự kiện đang bị gắn tín hiệu.
+- **Truy vấn.** Hồ sơ, policy, role và phiên được nạp theo lô thay vì theo từng sự kiện.
+
+API mới, cần quyền quản trị: GET, POST /identities/{id}/baselines, GET /baselines/{id}, POST /baselines/{id}/approve và /retire.
 
 ## Hợp đồng HTTP dự kiến
 

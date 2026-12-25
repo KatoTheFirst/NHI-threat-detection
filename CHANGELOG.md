@@ -1,5 +1,14 @@
 # Nhật ký thay đổi
 
+## Phase 4 — Baseline hành vi và phát hiện khác thường
+
+- Thêm baseline có phiên bản theo từng role và workload, dựng từ giai đoạn học được chọn và phải được duyệt.
+- Thêm phát hiện tính mới cho API, tài nguyên, nguồn mạng, công cụ và phát hiện tần suất bằng Median/MAD.
+- Thêm tín hiệu NewAPI, NewResource, NewSource, NewClient, UnusualRequestFrequency, InsufficientBaseline.
+- Loại sự kiện đang bị gắn tín hiệu khỏi dữ liệu học, trừ khi được chấp nhận kèm lý do.
+- Bỏ service-linked role của AWS khỏi phân tích. Giảm số truy vấn khi chuẩn hóa và phân tích.
+- Thêm migration 0004, API baseline, fixture hành vi có nhãn và tài liệu thuật toán.
+
 ## Phase 3 — Phân tích quyền và ngữ cảnh nghiệp vụ
 
 - Thêm bộ phân tích policy cho sáu action S3, có wildcard, explicit deny, một phần Condition và permissions boundary. Phần ngoài phạm vi trả Unknown.

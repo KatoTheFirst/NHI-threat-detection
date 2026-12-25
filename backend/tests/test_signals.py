@@ -9,6 +9,7 @@ from sqlalchemy import select
 from app.analysis import profiles, signals
 from app.analysis.permissions import permission_report
 from app.analysis.profiles import ProfileInput
+from app.analysis.signal_store import list_signals
 from app.cloudtrail.collector import import_files
 from app.cloudtrail.normalizer import NORMALIZER_VERSION
 from app.db.models import (
@@ -90,7 +91,7 @@ class Lab:
     def analyze(self):
         runner = signals.SignalRunner(self.session, self.dataset, NORMALIZER_VERSION)
         self.summary = runner.run()
-        return {s.rule_id: s for s in signals.list_signals(self.session, self.dataset)}
+        return {s.rule_id: s for s in list_signals(self.session, self.dataset)}
 
 
 @pytest.fixture
@@ -225,7 +226,7 @@ def test_unsupported_api_and_unknown_identity(lab):
 
 def signals_for(lab):
     lab.analyze()
-    return signals.list_signals(lab.session, lab.dataset)
+    return list_signals(lab.session, lab.dataset)
 
 
 def test_iam_users_and_other_services_are_not_evaluated(lab, trail_records):

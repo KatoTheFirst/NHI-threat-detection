@@ -158,7 +158,7 @@ def _apply(profile: BusinessProfile, data: ProfileInput) -> None:
     ]
 
 
-def _lock_identity(session: Session, identity_id: uuid.UUID) -> None:
+def lock_identity(session: Session, identity_id: uuid.UUID) -> None:
     """Xếp hàng các thay đổi hồ sơ của cùng một identity."""
     session.execute(select(Identity.id).where(Identity.id == identity_id).with_for_update())
 
@@ -170,7 +170,7 @@ def create_draft(
     origin: ProfileOrigin = ProfileOrigin.DECLARED,
     basis: dict[str, Any] | None = None,
 ) -> BusinessProfile:
-    _lock_identity(repository.session, identity.id)
+    lock_identity(repository.session, identity.id)
     latest = repository.session.scalar(
         select(func.max(BusinessProfile.version)).where(BusinessProfile.identity_id == identity.id)
     )
@@ -196,7 +196,7 @@ def import_profile(repository: DatasetRepository, data: ProfileImport) -> Busine
 
 
 def _editable(session: Session, profile: BusinessProfile, revision: int) -> None:
-    _lock_identity(session, profile.identity_id)
+    lock_identity(session, profile.identity_id)
     session.refresh(profile)
     if profile.status is not ProfileStatus.DRAFT:
         raise ConflictError("Only a draft can be changed. Create a new version instead")
@@ -258,7 +258,7 @@ def _overlapping(session: Session, profile: BusinessProfile, start: datetime):
 
 def retire(session: Session, profile: BusinessProfile) -> BusinessProfile:
     """Kết thúc hiệu lực từ bây giờ. Hồ sơ vẫn dùng để xét các sự kiện trước đó."""
-    _lock_identity(session, profile.identity_id)
+    lock_identity(session, profile.identity_id)
     session.refresh(profile)
     if profile.status is not ProfileStatus.APPROVED:
         raise ConflictError("Only an approved profile can be retired")
@@ -280,6 +280,15 @@ def effective_profile(
             BusinessProfile.valid_from <= at,
             or_(BusinessProfile.valid_to.is_(None), BusinessProfile.valid_to > at),
         )
+    )
+
+
+def is_effective(profile: BusinessProfile, at: datetime) -> bool:
+    """Cùng điều kiện với effective_profile, dùng khi hồ sơ đã được nạp sẵn."""
+    return (
+        profile.status is not ProfileStatus.DRAFT
+        and profile.valid_from <= at
+        and (profile.valid_to is None or at < profile.valid_to)
     )
 
 

@@ -6,7 +6,7 @@ Context-Aware Non-Human Identity Threat Detection in Cloud Environments
 
 Dự án thực tập nghiên cứu cách đối chiếu hoạt động S3 của phiên role EC2 với phạm vi nghiệp vụ đã xác nhận và lịch sử quan sát. Mỗi cảnh báo dự kiến giải thích được dấu hiệu, bằng chứng và phần còn chưa biết.
 
-**Phase 3** có backend FastAPI và PostgreSQL, bộ thu thập IAM, EC2, CloudTrail chỉ đọc, bộ chuẩn hóa sự kiện, phân tích quyền khai báo, hồ sơ nghiệp vụ và tín hiệu có bằng chứng. Phần đọc IAM và EC2 đã chạy được trên sandbox nhưng sandbox chưa có role EC2. Phần đọc CloudTrail từ S3 **chưa kiểm chứng trên account thật**. Chưa có baseline hành vi, cảnh báo, phân quyền nhiều vai trò hay giao diện.
+**Phase 4** có backend FastAPI và PostgreSQL, bộ thu thập IAM, EC2, CloudTrail chỉ đọc, bộ chuẩn hóa sự kiện, phân tích quyền khai báo, hồ sơ nghiệp vụ, baseline hành vi và tín hiệu có bằng chứng. Phần đọc IAM và EC2 đã chạy được trên sandbox nhưng sandbox chưa có role EC2. Phần đọc CloudTrail từ S3 **chưa kiểm chứng trên account thật**. Chưa có quản lý cảnh báo, phân quyền nhiều vai trò hay giao diện.
 
 ## Chạy cục bộ
 
@@ -21,7 +21,7 @@ docker compose up --build -d --wait backend
 curl http://127.0.0.1:8000/api/v1/health/ready
 ```
 
-Trong PowerShell, dùng `curl.exe`. Khi sẵn sàng, API trả `{"status":"ok","database":"ok","schema_revision":"0003"}`. `/api/v1/health/live` chỉ cho biết tiến trình còn chạy. Tài liệu API ở <http://127.0.0.1:8000/docs>.
+Trong PowerShell, dùng `curl.exe`. Khi sẵn sàng, API trả `{"status":"ok","database":"ok","schema_revision":"0004"}`. `/api/v1/health/live` chỉ cho biết tiến trình còn chạy. Tài liệu API ở <http://127.0.0.1:8000/docs>.
 
 | Việc cần làm | Lệnh |
 | --- | --- |
@@ -67,6 +67,16 @@ Mỗi dataset chỉ chứa một loại dữ liệu. Mặc định là `unknown`
 
 Đặt `valid_from` nếu cần xét các sự kiện cũ. Nếu để trống, hồ sơ có hiệu lực từ lúc duyệt. Tín hiệu là căn cứ để xem xét, không phải kết luận tấn công. Cách tính và giới hạn nằm trong [phân tích quyền và ngữ cảnh](docs/ANALYSIS.md).
 
+## Baseline hành vi
+
+Baseline được dựng và duyệt qua API, tại <http://127.0.0.1:8000/docs>:
+
+1. `POST /identities/{id}/baselines` với `window_start`, `window_end` của một giai đoạn hoạt động bình thường. Chỉ đặt `coverage_confirmed: true` khi có căn cứ rằng log của giai đoạn đó đầy đủ. Lệnh trả về một bản nháp cho mỗi workload.
+2. Xem `features`, `excluded` rồi gọi `POST /baselines/{id}/approve`.
+3. Chạy lại `analyze` và `signals` như trên.
+
+Cần ít nhất 5 ngày hoạt động để so tính mới và khoảng ba tuần để so tần suất riêng cho ngày thường và cuối tuần. Công thức, pseudocode và giới hạn nằm trong [baseline hành vi](docs/BEHAVIOR.md).
+
 ## Mã nguồn backend
 
 | Đường dẫn trong `backend/` | Nội dung |
@@ -76,9 +86,9 @@ Mỗi dataset chỉ chứa một loại dữ liệu. Mặc định là `unknown`
 | `app/schemas.py`, `app/repository.py`, `app/ingestion.py` | Kiểm tra đầu vào, truy cập theo dataset, tiếp nhận sự kiện |
 | `app/aws/`, `app/inventory.py` | Truy cập AWS chỉ đọc, thu thập IAM và EC2 |
 | `app/cloudtrail/`, `app/normalization.py` | Đọc log, che bí mật, thu thập từ S3, chuẩn hóa |
-| `app/analysis/` | Phân tích policy, hồ sơ nghiệp vụ, ngữ cảnh, tín hiệu |
+| `app/analysis/` | Phân tích policy, hồ sơ nghiệp vụ, ngữ cảnh, baseline hành vi, tín hiệu |
 | `app/cli.py` | Lệnh thu thập, phân tích và xem kết quả |
-| `app/api/` | Health check, API hồ sơ, xác thực, định dạng lỗi, request ID |
+| `app/api/` | Health check, API hồ sơ và baseline, xác thực, định dạng lỗi, request ID |
 | `migrations/`, `tests/` | Migration Alembic, kiểm thử và fixture Synthetic |
 
 Khi đổi model, chạy `alembic revision --autogenerate -m "..."` trong `backend/`, rồi đọc lại migration được sinh. Alembic không tự phát hiện thay đổi của ràng buộc CHECK. Phụ thuộc trực tiếp nằm trong `requirements*.in`, bản khóa kèm hash cho Linux và Python 3.12 nằm trong `requirements*.txt`.

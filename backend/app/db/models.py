@@ -81,6 +81,7 @@ class SignalCategory(StrEnum):
     CONFIGURATION = "configuration"  # quyền khai báo dư thừa, chưa có hành vi nào
     ACTIVITY = "activity"  # thao tác đã được ghi nhận
     CONTEXT = "context"  # nguồn gốc hoặc độ đầy đủ của ngữ cảnh
+    BEHAVIOR = "behavior"  # khác với lịch sử của chính identity
 
 
 class Confidence(StrEnum):
@@ -514,32 +515,62 @@ class ProfileScope(Base):
 
 
 class BehavioralProfile(DatasetScoped, Base):
-    """Thống kê lịch sử trong cửa sổ [window_start, window_end). Không phải sự cho phép."""
+    """Baseline hành vi học từ [window_start, window_end). Không phải sự cho phép.
+
+    segment tách các workload dùng chung role. Bản đã duyệt chỉ áp dụng cho sự kiện trong
+    [effective_from, effective_to), luôn nằm sau giai đoạn học.
+    """
 
     __tablename__ = "behavioral_profiles"
     __table_args__ = (
         UniqueConstraint("dataset_id", "id"),
-        UniqueConstraint(
-            "identity_id",
-            "model_version",
-            "window_start",
-            "window_end",
-            name="uq_behavioral_profiles_window",
-        ),
+        UniqueConstraint("identity_id", "segment", "version"),
         dataset_fk("identity_id", "identities"),
+        dataset_fk("workload_id", "workloads"),
         CheckConstraint("window_end > window_start", name="window_range"),
         CheckConstraint("sample_count >= 0", name="sample_count_non_negative"),
+        CheckConstraint("version > 0", name="version_positive"),
+        CheckConstraint(
+            "status = 'draft' OR (approver_ref IS NOT NULL AND approved_at IS NOT NULL "
+            "AND effective_from IS NOT NULL)",
+            name="approval_recorded",
+        ),
+        CheckConstraint("effective_from >= window_end", name="effective_after_learning"),
+        CheckConstraint("effective_to >= effective_from", name="effective_range"),
+        ExcludeConstraint(
+            ("identity_id", "="),
+            ("segment", "="),
+            (func.tstzrange(text("effective_from"), text("effective_to")), "&&"),
+            where=text("status <> 'draft'"),
+            using="gist",
+            name="ex_behavioral_profiles_effective_period",
+        ),
     )
 
     identity_id: Mapped[uuid.UUID]
+    segment: Mapped[str] = mapped_column(String(64))
+    workload_id: Mapped[uuid.UUID | None]
+    version: Mapped[int]
+    status: Mapped[ProfileStatus] = mapped_column(
+        str_enum(ProfileStatus, "status"), default=ProfileStatus.DRAFT
+    )
     model_version: Mapped[str] = mapped_column(String(32))
+    params: Mapped[dict]
     window_start: Mapped[datetime]
     window_end: Mapped[datetime]
     sample_count: Mapped[int]
+    # complete chỉ khi người vận hành xác nhận log của giai đoạn học đầy đủ.
     coverage: Mapped[Coverage] = mapped_column(
         str_enum(Coverage, "coverage"), default=Coverage.UNKNOWN
     )
-    counts: Mapped[dict]
+    features: Mapped[dict]
+    learning_input: Mapped[dict]
+    excluded: Mapped[dict]
+    content_digest: Mapped[str] = mapped_column(Sha256)
+    approver_ref: Mapped[str | None] = mapped_column(String(128))
+    approved_at: Mapped[datetime | None]
+    effective_from: Mapped[datetime | None]
+    effective_to: Mapped[datetime | None]
 
 
 alert_signals = Table(
@@ -554,7 +585,7 @@ alert_signals = Table(
 
 
 class DetectionSignal(DatasetScoped, Base):
-    """Kết quả một quy tắc trên một sự kiện hoặc trên cấu hình của một identity.
+    """Kết quả một quy tắc trên một sự kiện, một khung giờ hoặc một identity.
 
     Đánh giá lại với đầu vào mới tạo bản ghi có input_revision lớn hơn, bản cũ được giữ.
     """
@@ -563,22 +594,13 @@ class DetectionSignal(DatasetScoped, Base):
     __table_args__ = (
         UniqueConstraint("dataset_id", "id"),
         UniqueConstraint(
-            "normalized_event_id", "rule_id", "rule_version", "input_revision",
+            "dataset_id", "subject_key", "rule_id", "rule_version", "input_revision",
             name="uq_detection_signals_evaluation",
         ),
         dataset_fk("normalized_event_id", "normalized_events"),
         dataset_fk("business_profile_id", "business_profiles"),
         dataset_fk("behavioral_profile_id", "behavioral_profiles"),
         dataset_fk("identity_id", "identities"),
-        Index(
-            "uq_detection_signals_configuration",
-            "identity_id",
-            "rule_id",
-            "rule_version",
-            "input_revision",
-            unique=True,
-            postgresql_where=text("normalized_event_id IS NULL"),
-        ),
         CheckConstraint(
             "normalized_event_id IS NOT NULL OR identity_id IS NOT NULL", name="has_subject"
         ),
@@ -593,6 +615,8 @@ class DetectionSignal(DatasetScoped, Base):
         CheckConstraint("result = 'no_match' OR reasons <> '[]'::jsonb", name="reasons_required"),
     )  # fmt: skip
 
+    # "event:<id>", "identity:<id>", "window:..." hoặc "baseline:...".
+    subject_key: Mapped[str] = mapped_column(String(255))
     normalized_event_id: Mapped[uuid.UUID | None]
     identity_id: Mapped[uuid.UUID | None]
     business_profile_id: Mapped[uuid.UUID | None]

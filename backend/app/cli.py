@@ -12,7 +12,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.analysis.profiles import import_profile, parse_profile
-from app.analysis.signals import CATEGORIES, SignalRunner, list_signals
+from app.analysis.service import ALL_CATEGORIES, analyze_dataset
+from app.analysis.signal_store import list_signals
 from app.aws.access import open_access
 from app.cloudtrail.collector import TrailLocation, collect_from_s3, import_files
 from app.cloudtrail.normalizer import NORMALIZER_VERSION
@@ -112,7 +113,7 @@ def import_profile_file(session: Session, args: argparse.Namespace) -> dict:
 
 def analyze(session: Session, args: argparse.Namespace) -> dict:
     dataset = _existing_dataset(session, args.dataset)
-    return SignalRunner(session, dataset, NORMALIZER_VERSION).run()
+    return analyze_dataset(session, dataset, NORMALIZER_VERSION)
 
 
 def show_signals(session: Session, args: argparse.Namespace) -> dict:
@@ -199,9 +200,11 @@ def build_parser() -> argparse.ArgumentParser:
     profile = command("profile-import", "Nhập hồ sơ nghiệp vụ YAML hoặc JSON thành bản nháp")
     profile.add_argument("path", type=Path)
     profile.set_defaults(show=import_profile_file)
-    command("analyze", "Đánh giá quyền, ngữ cảnh và sinh tín hiệu").set_defaults(show=analyze)
+    command("analyze", "Đánh giá quyền, ngữ cảnh, hành vi và sinh tín hiệu").set_defaults(
+        show=analyze
+    )
     signals = command("signals", "Xem các tín hiệu hiện hành")
-    signals.add_argument("--type", choices=sorted(CATEGORIES))
+    signals.add_argument("--type", choices=sorted(ALL_CATEGORIES))
     signals.add_argument("--limit", type=int, default=100)
     signals.set_defaults(show=show_signals)
     status.add_argument("--limit", type=int, default=10)

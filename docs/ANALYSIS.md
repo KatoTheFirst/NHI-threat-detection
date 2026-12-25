@@ -36,6 +36,8 @@ Gợi ý dùng ba nguồn: thao tác thành công đã quan sát, quyền khai b
 
 ## Tín hiệu
 
+Tín hiệu dựa trên lịch sử nằm trong [baseline hành vi](BEHAVIOR.md).
+
 | Tín hiệu | Nhóm | Điều kiện | Mức chắc chắn |
 | --- | --- | --- | --- |
 | ExcessiveDeclaredPermission | configuration | Vùng khai báo vượt phạm vi đã duyệt | high. medium nếu chỉ có vùng chưa chắc chắn hoặc còn policy chưa phân tích được |
@@ -56,4 +58,5 @@ Gợi ý dùng ba nguồn: thao tác thành công đã quan sát, quyền khai b
 - IP trùng với địa chỉ của một instance chỉ được ghi trong evidence, không dùng để gán workload.
 - Tên phiên giống instance ID không đủ để gán workload. Chỉ inScopeOf trong CloudTrail được dùng, và nó cho biết nơi credential được cấp, không phải nơi gửi yêu cầu.
 - Chỉ đánh giá sự kiện S3 của phiên role. IAM user và dịch vụ AWS nằm ngoài phạm vi.
+- Service-linked role của AWS không được phân tích vì người dùng không quản lý chúng.
 - Role chưa có hồ sơ sẽ tạo InsufficientContext cho từng sự kiện, nên số lượng có thể lớn.

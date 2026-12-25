@@ -1,3 +1,5 @@
+import uuid
+
 import pytest
 from alembic import command
 from sqlalchemy import CheckConstraint, inspect, text
@@ -46,3 +48,30 @@ def test_check_constraints_exist_in_database(engine, table):
         for constraint in inspect(engine).get_check_constraints(table)
     }
     assert found == expected
+
+
+def test_upgrade_keeps_signals_written_before_subject_keys(make_database):
+    """Dữ liệu của Phase 3 phải còn nguyên sau khi lên 0004."""
+    ids = {name: str(uuid.uuid4()) for name in ("dataset", "identity", "signal")}
+    with make_database() as settings:
+        config, engine = alembic_config(settings.database_url), build_engine(settings.database_url)
+        try:
+            command.upgrade(config, "0003")
+            with engine.begin() as connection:
+                for statement in (
+                    "INSERT INTO datasets (id, name) VALUES (:dataset, 'x')",
+                    "INSERT INTO identities (id, dataset_id, account_id, arn, name) VALUES "
+                    "(:identity, :dataset, '111122223333', "
+                    "'arn:aws:iam::111122223333:role/x', 'x')",
+                    "INSERT INTO detection_signals (id, dataset_id, identity_id, category, "
+                    "rule_id, rule_version, input_revision, content_digest, result) VALUES "
+                    "(:signal, :dataset, :identity, 'context', 'x', '1', 1, 'x', 'no_match')",
+                ):
+                    connection.execute(text(statement), ids)
+            command.upgrade(config, "head")
+            with engine.connect() as connection:
+                key = connection.scalar(text("SELECT subject_key FROM detection_signals"))
+            assert key == f"identity:{ids['identity']}"
+            command.downgrade(config, "0003")
+        finally:
+            engine.dispose()

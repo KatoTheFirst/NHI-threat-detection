@@ -1,0 +1,78 @@
+{
+  "_notice": "SYNTHETIC. Labels describe how each case was written, not a verdict about a real system. Not captured from AWS and not experimental evidence.",
+  "data_status": "synthetic",
+  "learning": {
+    "description": "Scheduled job at 01:00 UTC every day for three weeks: reads the folder of the day, writes one summary.",
+    "start": "2026-01-05T00:00:00Z",
+    "days": 21,
+    "hour": 1,
+    "reads_per_day": [20, 22, 19, 21, 20, 23, 18],
+    "source_ip": "192.0.2.10",
+    "user_agent": "[aws-cli/2.15.3 md/synthetic]"
+  },
+  "cases": [
+    {
+      "name": "same job on the next day",
+      "label": "normal",
+      "at": "2026-01-27T01:05:00Z", "count": 21,
+      "key": "reports/2026-01-27/{i}.csv",
+      "expected": []
+    },
+    {
+      "name": "minor client upgrade and another address in the same network",
+      "label": "normal",
+      "at": "2026-01-27T01:05:00Z", "count": 20,
+      "key": "reports/2026-01-27/{i}.csv", "source_ip": "192.0.2.77", "user_agent": "[aws-cli/2.17.0]",
+      "expected": []
+    },
+    {
+      "name": "API never used before",
+      "label": "anomalous",
+      "at": "2026-01-27T01:05:00Z", "count": 1, "api": "DeleteObject",
+      "key": "reports/2026-01-27/1.csv",
+      "expected": ["NewAPI"]
+    },
+    {
+      "name": "folder never read before",
+      "label": "anomalous",
+      "at": "2026-01-27T01:05:00Z", "count": 1,
+      "key": "payroll/2026/1.csv",
+      "expected": ["NewResource"]
+    },
+    {
+      "name": "network never seen before",
+      "label": "anomalous",
+      "at": "2026-01-27T01:05:00Z", "count": 1,
+      "key": "reports/2026-01-27/1.csv", "source_ip": "198.51.100.7",
+      "expected": ["NewSource"]
+    },
+    {
+      "name": "tool never seen before",
+      "label": "anomalous",
+      "at": "2026-01-27T01:05:00Z", "count": 1,
+      "key": "reports/2026-01-27/1.csv", "user_agent": "curl/8.5.0",
+      "expected": ["NewClient"]
+    },
+    {
+      "name": "burst during the scheduled hour",
+      "label": "anomalous",
+      "at": "2026-01-27T01:05:00Z", "count": 60,
+      "key": "reports/2026-01-27/{i}.csv",
+      "expected": ["UnusualRequestFrequency"]
+    },
+    {
+      "name": "usual volume at an hour that is always idle",
+      "label": "anomalous",
+      "at": "2026-01-27T14:05:00Z", "count": 20,
+      "key": "reports/2026-01-27/{i}.csv",
+      "expected": ["UnusualRequestFrequency"]
+    },
+    {
+      "name": "a few manual reads outside the schedule",
+      "label": "normal",
+      "at": "2026-01-27T14:05:00Z", "count": 3,
+      "key": "reports/2026-01-27/{i}.csv",
+      "expected": []
+    }
+  ]
+}

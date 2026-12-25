@@ -4,16 +4,14 @@ Hàm evaluate_* là hàm thuần. SignalRunner đọc dữ liệu, gọi chúng 
 """
 
 from bisect import bisect_right
-from collections import Counter
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
 from sqlalchemy import func, or_, select, tuple_
-from sqlalchemy.dialects.postgresql import distinct_on
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.analysis.context import (
     ContextResult,
@@ -32,8 +30,9 @@ from app.analysis.policy import (
     declared_grants,
     evaluate,
 )
-from app.analysis.profiles import effective_profile, profile_scopes
+from app.analysis.profiles import is_effective, profile_scopes
 from app.analysis.scope import excess_grants
+from app.analysis.signal_store import SignalDraft, SignalStore, Subject, is_service_linked
 from app.db.models import (
     ActionStatus,
     BusinessProfile,
@@ -53,9 +52,7 @@ from app.db.models import (
     WorkloadSnapshot,
 )
 from app.repository import DatasetRepository
-from app.schemas import sha256_json
 
-RULE_VERSION = "1"
 BATCH_SIZE = 500
 MAX_EXCESS_ITEMS = 100
 
@@ -74,6 +71,8 @@ CATEGORIES = {
     UNMAPPED_WORKLOAD: SignalCategory.CONTEXT,
     INSUFFICIENT_CONTEXT: SignalCategory.CONTEXT,
 }
+
+EVENT_RULES = tuple(rule for rule in CATEGORIES if rule != EXCESSIVE_PERMISSION)
 
 DETAILS = {
     # Lý do
@@ -123,16 +122,6 @@ OUTCOME_REASONS = {
     EventOutcome.FAILED: "request_failed",
     EventOutcome.UNKNOWN: "request_outcome_unknown",
 }
-
-
-@dataclass
-class SignalDraft:
-    rule: str
-    result: SignalResult
-    reasons: list[str]
-    confidence: Confidence | None = None
-    limitations: list[str] = field(default_factory=list)
-    evidence: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -396,13 +385,6 @@ def _add_event_evidence(
             draft.limitations.append("policy_snapshot_after_event")
 
 
-# Lưu
-
-
-def _explained(codes: list[str]) -> list[dict[str, str]]:
-    return [{"code": code, "detail": DETAILS[code]} for code in codes]
-
-
 class SignalRunner:
     """Đánh giá lại toàn bộ dataset. Chạy lại với cùng đầu vào không tạo bản ghi mới."""
 
@@ -410,14 +392,18 @@ class SignalRunner:
         self.session = session
         self.repository = DatasetRepository(session, dataset.id)
         self.normalizer_version = normalizer_version
-        self.summary: Counter[str] = Counter()
-        self._policy_sets: dict[tuple[UUID, UUID | None], PolicySet] = {}
+        self.store = SignalStore(session, dataset.id, CATEGORIES, DETAILS)
+        self.summary = self.store.summary
+        self._policy_sets: dict[tuple[UUID, datetime], PolicySet] = {}
+        self._policy_times: dict[UUID, list[datetime]] = {}
+        self._profiles: dict[UUID, list[BusinessProfile]] = {}
         self._inventory: list[tuple[datetime, UUID]] = []
         self._workloads: dict[tuple[UUID, UUID], list[WorkloadObservation]] = {}
 
     def run(self) -> dict[str, int]:
         """Commit theo từng lô."""
-        self._lock()
+        self.store.lock()
+        self._load_profiles()
         self._inventory = sorted(
             (observed_at, job_id)
             for job_id, observed_at in self.session.execute(
@@ -430,11 +416,6 @@ class SignalRunner:
         self.session.commit()
         self._run_events()
         return dict(self.summary)
-
-    def _lock(self) -> None:
-        """Hai lần phân tích song song trên cùng dataset phải chờ nhau."""
-        key = str(self.repository.dataset_id)
-        self.session.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(key, 0))))
 
     def _run_configuration(self) -> None:
         now = datetime.now(UTC)
@@ -459,20 +440,23 @@ class SignalRunner:
         ).all()
         rules = (EXCESSIVE_PERMISSION, INSUFFICIENT_CONTEXT)
         for identity in identities:
-            view = self._profile(identity.id, now)
-            policy_set = load_policies(self.repository, identity.id, now)
-            drafts = evaluate_configuration(policy_set, view, identity.arn.split(":")[1])
+            subject = Subject(f"identity:{identity.id}", identity.id)
+            current = self.store.current(rules, [subject.key]).get(subject.key, {})
+            view, drafts = ProfileView(None), []
+            if not is_service_linked(identity.arn):
+                view = self._profile(identity.id, now)
+                policy_set = load_policies(self.repository, identity.id, now)
+                drafts = evaluate_configuration(policy_set, view, identity.arn.split(":")[1])
             for draft in drafts:
                 draft.evidence = {"identity_arn": identity.arn, **draft.evidence}
-            current = self._current(DetectionSignal.identity_id == identity.id, by_event=False)
-            self._store(drafts, rules, current.get(identity.id, {}), None, identity.id, view)
+            self._save(subject, drafts, rules, current, view)
             self.summary["identities_evaluated"] += 1
 
     def _run_events(self) -> None:
         event = NormalizedEvent
         after: tuple[datetime, UUID] | None = None
         while True:
-            self._lock()
+            self.store.lock()
             query = (
                 select(event, RawEvent.event_id, StsSession.candidate_instance_id, Identity.arn)
                 .join(RawEvent, RawEvent.id == event.raw_event_id)
@@ -501,12 +485,14 @@ class SignalRunner:
             if not batch:
                 self.session.commit()
                 return
-            current = self._current(
-                DetectionSignal.normalized_event_id.in_([row[0].id for row in batch]), by_event=True
-            )
+            current = self.store.current(EVENT_RULES, [f"event:{row[0].id}" for row in batch])
             for normalized, event_id, candidate, identity_arn in batch:
                 self._evaluate_one(
-                    normalized, event_id, candidate, identity_arn, current.get(normalized.id, {})
+                    normalized,
+                    event_id,
+                    candidate,
+                    identity_arn,
+                    current.get(f"event:{normalized.id}", {}),
                 )
             after = (batch[-1][0].occurred_at, batch[-1][0].id)
             self.session.commit()
@@ -539,34 +525,52 @@ class SignalRunner:
         drafts = evaluate_event(event, view, context, policy_set, identity_arn)
         for draft in drafts:
             draft.evidence["event_id"] = str(event_id)
-        rules = tuple(rule for rule in CATEGORIES if rule != EXCESSIVE_PERMISSION)
-        self._store(drafts, rules, current, event.id, event.identity_id, view)
+        subject = Subject(f"event:{event.id}", event.identity_id, event.id)
+        self._save(subject, drafts, EVENT_RULES, current, view)
         self.summary["events_evaluated"] += 1
 
-    def _profile(self, identity_id: UUID, at: datetime) -> ProfileView:
-        profile = effective_profile(self.session, identity_id, at)
-        if profile:
-            return ProfileView(profile)
-        draft = self.session.scalar(
-            select(BusinessProfile.id)
-            .where(
-                BusinessProfile.identity_id == identity_id,
-                BusinessProfile.status == ProfileStatus.DRAFT,
-            )
-            .limit(1)
+    def _save(
+        self,
+        subject: Subject,
+        drafts: list[SignalDraft],
+        rules: tuple[str, ...],
+        current: Mapping[str, DetectionSignal],
+        view: ProfileView,
+    ) -> None:
+        profile_id = view.profile.id if view.profile else None
+        self.store.save(subject, drafts, rules, current, view.ref, business_profile_id=profile_id)
+
+    def _load_profiles(self) -> None:
+        """Nạp một lần cho cả lượt chạy thay vì truy vấn theo từng sự kiện."""
+        profiles = self.session.scalars(
+            select(BusinessProfile)
+            .where(BusinessProfile.dataset_id == self.repository.dataset_id)
+            .options(selectinload(BusinessProfile.scopes))
         )
+        for profile in profiles:
+            self._profiles.setdefault(profile.identity_id, []).append(profile)
+
+    def _profile(self, identity_id: UUID, at: datetime) -> ProfileView:
+        profiles = self._profiles.get(identity_id, [])
+        for profile in profiles:
+            if is_effective(profile, at):
+                return ProfileView(profile)
+        draft = any(profile.status is ProfileStatus.DRAFT for profile in profiles)
         return ProfileView(None, "only_unapproved_profile" if draft else "no_approved_profile")
 
     def _policies(self, identity_id: UUID, at: datetime) -> PolicySet:
-        found = self.repository.policy_job(identity_id, at)
-        if found is None:
+        """Lần chụp gần nhất trước hoặc đúng `at`, nếu không có thì lần đầu tiên sau đó."""
+        if identity_id not in self._policy_times:
+            self._policy_times[identity_id] = self.repository.policy_times(identity_id)
+        times = self._policy_times[identity_id]
+        if not times:
             return PolicySet()
-        key = (identity_id, found[0])
+        observed_at = times[max(bisect_right(times, at) - 1, 0)]
+        key = (identity_id, observed_at)
         if key not in self._policy_sets:
-            self._policy_sets[key] = load_policies(self.repository, identity_id, at)
-        cached = self._policy_sets[key]
-        relation = "before" if found[1] <= at else "after"
-        return PolicySet(cached.policies, cached.observed_at, relation)
+            self._policy_sets[key] = load_policies(self.repository, identity_id, observed_at)
+        relation = "before" if observed_at <= at else "after"
+        return PolicySet(self._policy_sets[key].policies, observed_at, relation)
 
     def _observed_workloads(self, identity_id: UUID, at: datetime) -> list[WorkloadObservation]:
         if not self._inventory:
@@ -588,92 +592,3 @@ class SignalRunner:
                 for arn, ips in rows
             ]
         return self._workloads[key]
-
-    def _current(self, condition, by_event: bool) -> dict[UUID, dict[str, DetectionSignal]]:
-        """Bản ghi mới nhất của từng quy tắc, theo event hoặc theo identity."""
-        signal = DetectionSignal
-        subject = signal.normalized_event_id if by_event else signal.identity_id
-        rows = self.session.scalars(
-            select(signal)
-            .where(
-                signal.dataset_id == self.repository.dataset_id,
-                signal.rule_version == RULE_VERSION,
-                signal.normalized_event_id.is_not(None)
-                if by_event
-                else signal.normalized_event_id.is_(None),
-                condition,
-            )
-            .ext(distinct_on(subject, signal.rule_id))
-            .order_by(subject, signal.rule_id, signal.input_revision.desc())
-        )
-        result: dict[UUID, dict[str, DetectionSignal]] = {}
-        for row in rows:
-            key = row.normalized_event_id if by_event else row.identity_id
-            result.setdefault(key, {})[row.rule_id] = row
-        return result
-
-    def _store(
-        self,
-        drafts: list[SignalDraft],
-        rules: tuple[str, ...],
-        current: Mapping[str, DetectionSignal],
-        event_id: UUID | None,
-        identity_id: UUID | None,
-        view: ProfileView,
-    ) -> None:
-        by_rule = {draft.rule: draft for draft in drafts}
-        for rule in rules:
-            previous, draft = current.get(rule), by_rule.get(rule)
-            if draft is None:
-                # Chỉ ghi no_match khi cần thay một kết quả cũ không còn đúng.
-                if previous is None or previous.result is SignalResult.NO_MATCH:
-                    continue
-                draft = SignalDraft(rule, SignalResult.NO_MATCH, [])
-            values = {
-                "result": draft.result.value,
-                "confidence": draft.confidence.value if draft.confidence else None,
-                "reasons": _explained(draft.reasons),
-                "evidence": draft.evidence,
-                "limitations": _explained(draft.limitations),
-            }
-            digest = sha256_json({**values, "profile": view.ref})
-            if draft.result is not SignalResult.NO_MATCH:
-                self.summary[f"{rule}:{draft.result.value}"] += 1
-            if previous is not None and previous.content_digest == digest:
-                continue
-            self.summary["records_written"] += 1
-            self.repository.add(
-                DetectionSignal(
-                    normalized_event_id=event_id,
-                    identity_id=identity_id,
-                    business_profile_id=view.profile.id if view.profile else None,
-                    category=CATEGORIES[rule],
-                    rule_id=rule,
-                    rule_version=RULE_VERSION,
-                    input_revision=previous.input_revision + 1 if previous else 1,
-                    content_digest=digest,
-                    **values,
-                )
-            )
-
-
-def list_signals(
-    session: Session, dataset: Dataset, rule: str | None = None, limit: int = 100
-) -> list[DetectionSignal]:
-    """Kết quả hiện hành, mới nhất trước. Bản đã bị thay thế và no_match không được trả."""
-    signal = DetectionSignal
-    latest = (
-        select(signal.id)
-        .where(signal.dataset_id == dataset.id, signal.rule_version == RULE_VERSION)
-        .ext(distinct_on(signal.normalized_event_id, signal.identity_id, signal.rule_id))
-        .order_by(
-            signal.normalized_event_id,
-            signal.identity_id,
-            signal.rule_id,
-            signal.input_revision.desc(),
-        )
-    )
-    query = select(signal).where(signal.id.in_(latest), signal.result != SignalResult.NO_MATCH)
-    if rule:
-        query = query.where(signal.rule_id == rule)
-    return list(session.scalars(query.order_by(signal.created_at.desc(), signal.id).limit(limit)))

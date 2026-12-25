@@ -136,6 +136,18 @@ class DatasetRepository:
                 return row[0], row[1]
         return None
 
+    def policy_times(self, identity_id: uuid.UUID) -> list[datetime]:
+        """Thời điểm của mọi lần chụp policy, tăng dần."""
+        snapshot = IamPolicySnapshot
+        return list(
+            self.session.scalars(
+                select(snapshot.observed_at)
+                .where(snapshot.dataset_id == self.dataset_id, snapshot.identity_id == identity_id)
+                .distinct()
+                .order_by(snapshot.observed_at)
+            )
+        )
+
     def policies_in_job(
         self, identity_id: uuid.UUID, job_id: uuid.UUID | None
     ) -> list[IamPolicySnapshot]:
