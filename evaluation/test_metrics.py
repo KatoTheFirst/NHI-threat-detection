@@ -1,9 +1,11 @@
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from metrics import confusion, scores
+from run import VARIANTS, _row
 from scenarios import FIRST_DAY, LEARNING_DAYS, build
 
 TRUTH = json.loads((Path(__file__).parent / "ground_truth.json").read_text(encoding="utf-8"))
@@ -42,3 +44,26 @@ def test_training_and_test_events_never_overlap(scenario):
 def test_scenario_generator_does_not_know_the_engine():
     text = (Path(__file__).parent / "scenarios.py").read_text(encoding="utf-8")
     assert "from app" not in text and "import app" not in text
+
+
+def test_generated_tables_keep_the_text_between_blocks(monkeypatch):
+    import tables
+
+    monkeypatch.setattr(tables, "BLOCKS", {"a": lambda: "A", "b": lambda: "B"})
+    block = "<!-- generated:{} -->\n<!-- /generated -->"
+    text = f"1\n{block.format('a')}\ngiữ lại\n{block.format('b')}\n2"
+    once = tables.fill(text)
+    assert "giữ lại" in once and "\nA\n" in once and "\nB\n" in once
+    assert tables.fill(once) == once
+
+
+def test_missing_identity_evidence_counts_only_for_its_own_instance():
+    first, second = build("I03", 0), build("I03", 1)
+    draft = SimpleNamespace(
+        identity_id=None,
+        classification=SimpleNamespace(value="insufficient_evidence"),
+        events=[SimpleNamespace(cloudtrail_id=first.test[-1]["eventID"])],
+    )
+    nothing = {name: {} for name in VARIANTS}
+    assert _row(first, nothing, "role-1", [draft])["insufficient_recorded"]
+    assert not _row(second, nothing, "role-2", [draft])["insufficient_recorded"]

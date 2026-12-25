@@ -192,11 +192,16 @@ def _row(one: Instance, predicted, identity_id, full) -> dict[str, Any]:
     mine = [d for d in full if d.identity_id == identity_id]
     kinds = {draft.classification.value for draft in mine}
     row["configuration_exposure"] = "configuration_exposure" in kinds
+    # Không rõ role thì chỉ nhận cảnh báo chứa sự kiện của chính ca này, không nhận của ca khác.
+    own = set(ids)
     unknown = any(
-        d.identity_id is None and d.classification.value == "insufficient_evidence" for d in full
+        d.identity_id is None
+        and d.classification.value == "insufficient_evidence"
+        and any(str(event.cloudtrail_id) in own for event in d.events)
+        for d in full
     )
-    row["insufficient_recorded"] = "insufficient_evidence" in kinds or (
-        one.scenario == "I03" and unknown
+    row["insufficient_recorded"] = (
+        unknown if one.scenario == "I03" else "insufficient_evidence" in kinds
     )
     return row
 
