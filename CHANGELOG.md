@@ -6,6 +6,7 @@
 - Thêm hồ sơ nghiệp vụ có phiên bản, duyệt, thu hồi, nhập YAML hoặc JSON và gợi ý từ dữ liệu quan sát.
 - Thêm API quản trị dùng bearer token cho identity, quyền và hồ sơ.
 - Thêm đối chiếu workload, mạng, user agent và sáu loại tín hiệu kèm bằng chứng, mức chắc chắn, giới hạn.
+- Kiểm chứng chỉ đọc phần IAM và EC2 trên sandbox. CloudTrail chưa được kiểm chứng.
 - Thêm migration 0003 và các lệnh profile-import, analyze, signals.
 
 ## Phase 2 — Thu thập và chuẩn hóa dữ liệu AWS

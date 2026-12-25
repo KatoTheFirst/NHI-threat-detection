@@ -1,6 +1,6 @@
 # Nguồn của từng trường dữ liệu
 
-Số trong ngoặc vuông trỏ tới [tài liệu tham khảo](REFERENCES.md). Đã đối chiếu tên trường với model API trong Boto3 1.45.8 và tài liệu AWS. Chưa đối chiếu với phản hồi từ account thật.
+Số trong ngoặc vuông trỏ tới [tài liệu tham khảo](REFERENCES.md). Đã đối chiếu tên trường với model API trong Boto3 1.45.8 và tài liệu AWS. Với phản hồi thật từ sandbox, mới đối chiếu được role, trust policy và managed policy. Phần còn lại mới kiểm thử bằng dữ liệu Synthetic.
 
 ## IAM
 

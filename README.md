@@ -6,7 +6,7 @@ Context-Aware Non-Human Identity Threat Detection in Cloud Environments
 
 Dự án thực tập nghiên cứu cách đối chiếu hoạt động S3 của phiên role EC2 với phạm vi nghiệp vụ đã xác nhận và lịch sử quan sát. Mỗi cảnh báo dự kiến giải thích được dấu hiệu, bằng chứng và phần còn chưa biết.
 
-**Phase 3** có backend FastAPI và PostgreSQL, bộ thu thập IAM, EC2, CloudTrail chỉ đọc, bộ chuẩn hóa sự kiện, phân tích quyền khai báo, hồ sơ nghiệp vụ và tín hiệu có bằng chứng. Phần gọi AWS mới kiểm thử bằng phản hồi mô phỏng, **chưa kiểm chứng trên account thật**. Chưa có baseline hành vi, cảnh báo, phân quyền nhiều vai trò hay giao diện.
+**Phase 3** có backend FastAPI và PostgreSQL, bộ thu thập IAM, EC2, CloudTrail chỉ đọc, bộ chuẩn hóa sự kiện, phân tích quyền khai báo, hồ sơ nghiệp vụ và tín hiệu có bằng chứng. Phần đọc IAM và EC2 đã chạy được trên sandbox nhưng sandbox chưa có role EC2. Phần đọc CloudTrail từ S3 **chưa kiểm chứng trên account thật**. Chưa có baseline hành vi, cảnh báo, phân quyền nhiều vai trò hay giao diện.
 
 ## Chạy cục bộ
 

@@ -2,7 +2,7 @@
 
 Chỉ dùng account sandbox được chủ dự án cho phép. Các bước tạo trail và bucket **phát sinh chi phí**, cần chủ dự án duyệt trước. Người vận hành lab tạo tài nguyên bằng quyền riêng. Bộ thu thập chỉ có quyền đọc.
 
-Quy trình này viết theo tài liệu AWS và chưa được chạy trên account thật.
+Quy trình này viết theo tài liệu AWS. Trên sandbox mới chạy thử bước 3 và lệnh inventory ở bước 4. Bước 1, bước 2 và cloudtrail-s3 chưa được chạy.
 
 Thay các giá trị trong ngoặc nhọn. Không ghi giá trị thật vào Git.
 
@@ -91,7 +91,7 @@ Bỏ `<PREFIX/>` nếu trail không có prefix. Với organization trail, chèn 
 
 ## 3. Cấu hình ứng dụng
 
-1. Tạo AWS profile trên máy bằng `aws configure sso` hoặc profile assume role. Đăng nhập bằng `aws sso login --profile <PROFILE>`. Không dán access key vào `.env`, mã nguồn hay hội thoại.
+1. Tạo AWS profile trên máy bằng `aws configure sso` hoặc profile assume role. Đăng nhập bằng `aws sso login --profile <PROFILE>`. Profile tạo bằng `aws login` cũng dùng được. Không dán access key vào `.env`, mã nguồn hay hội thoại.
 2. Kiểm tra đúng account: `aws sts get-caller-identity --profile <PROFILE>`.
 3. Điền `.env`:
 
