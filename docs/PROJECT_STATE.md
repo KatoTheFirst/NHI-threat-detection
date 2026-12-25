@@ -4,7 +4,7 @@
 
 - Chốt phạm vi role EC2, phiên STS và ba thao tác S3. Chọn backend Python chia module, worker theo lô, PostgreSQL, API và React. Giữ riêng quan sát, suy luận và hồ sơ được duyệt.
 - Chưa triển khai module nào trong 12 module. Chưa chạy AWS, chưa có kết quả thực nghiệm hoặc dữ liệu AWS-Verified.
-- Kiểm tra Phase 0 gồm rà soát 12 tệp, liên kết nội bộ, khối mã Markdown, mẫu nhạy cảm, git diff --check, tám tình huống git check-ignore và giải phụ thuộc npm ở chế độ dry-run. Chưa có mã để chạy Pytest hay kiểm thử tích hợp.
+- Đã kiểm tra 12 tệp, 25 liên kết nội bộ, khối mã Markdown, mẫu nhạy cảm, git diff --check và tám tình huống git check-ignore. npm và pip đều giải được phụ thuộc ở chế độ dry-run (pip nhắm CPython 3.12 Windows x64). Chưa có mã để chạy Pytest hay kiểm thử tích hợp.
 - Còn mở việc khóa môi trường, phương thức xác thực, ngưỡng baseline, thời gian lưu, selector và ngân sách lab. Không dùng cấu hình thật trong Git.
 
 ## Điểm bắt đầu phiên sau
@@ -15,4 +15,4 @@ Phase tiếp theo là Phase 1, chỉ bắt đầu theo yêu cầu mới. Chuẩn
 
 ## Commit và push
 
-Nhánh main theo dõi origin/main, mốc trước Phase 0 là a7ad66d. Tại lúc soạn, bộ tài liệu đang chuẩn bị commit và push. Để kiểm tra sau khi đồng bộ, chạy git fetch origin, git status -sb và git log -1 --oneline -- docs/PROJECT_STATE.md. Bản công bố trên origin/main là mốc bàn giao.
+Đã commit 12 tệp tại 8594740 và push lên main từ mốc a7ad66d. Đã đối chiếu refs/heads/main trên GitHub với commit cục bộ. Bản cập nhật trạng thái này ghi lại kết quả kiểm tra sau lần push đó.
