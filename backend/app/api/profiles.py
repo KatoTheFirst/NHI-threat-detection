@@ -92,7 +92,7 @@ def find_identity(session: Session, identity_id: uuid.UUID) -> tuple[Identity, D
     return identity, DatasetRepository(session, identity.dataset_id)
 
 
-def _dataset(session: Session, name: str) -> Dataset:
+def find_dataset(session: Session, name: str) -> Dataset:
     dataset = session.scalar(select(Dataset).where(Dataset.name == name))
     if dataset is None:
         raise NotFoundError("Dataset not found")
@@ -113,7 +113,7 @@ def list_identities(
     cursor: uuid.UUID | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
 ) -> IdentityPage:
-    query = select(Identity).where(Identity.dataset_id == _dataset(session, dataset).id)
+    query = select(Identity).where(Identity.dataset_id == find_dataset(session, dataset).id)
     if cursor:
         query = query.where(Identity.id > cursor)
     rows = list(session.scalars(query.order_by(Identity.id).limit(limit + 1)))
@@ -179,7 +179,7 @@ def import_profile(
     dataset: str,
     data: Annotated[profiles.ProfileImport, Depends(_profile_file)],
 ) -> ProfileOut:
-    repository = DatasetRepository(session, _dataset(session, dataset).id)
+    repository = DatasetRepository(session, find_dataset(session, dataset).id)
     profile = profiles.import_profile(repository, data)
     session.commit()
     return profile

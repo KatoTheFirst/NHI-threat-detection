@@ -6,7 +6,7 @@ Context-Aware Non-Human Identity Threat Detection in Cloud Environments
 
 Dự án thực tập nghiên cứu cách đối chiếu hoạt động S3 của phiên role EC2 với phạm vi nghiệp vụ đã xác nhận và lịch sử quan sát. Mỗi cảnh báo dự kiến giải thích được dấu hiệu, bằng chứng và phần còn chưa biết.
 
-**Phase 4** có backend FastAPI và PostgreSQL, bộ thu thập IAM, EC2, CloudTrail chỉ đọc, bộ chuẩn hóa sự kiện, phân tích quyền khai báo, hồ sơ nghiệp vụ, baseline hành vi và tín hiệu có bằng chứng. Phần đọc IAM và EC2 đã chạy được trên sandbox nhưng sandbox chưa có role EC2. Phần đọc CloudTrail từ S3 **chưa kiểm chứng trên account thật**. Chưa có quản lý cảnh báo, phân quyền nhiều vai trò hay giao diện.
+**Phase 5** có backend FastAPI và PostgreSQL, bộ thu thập IAM, EC2, CloudTrail chỉ đọc, bộ chuẩn hóa sự kiện, phân tích quyền khai báo, hồ sơ nghiệp vụ, baseline hành vi và Detection Engine tạo cảnh báo giải thích được. Phần đọc IAM và EC2 đã chạy được trên sandbox nhưng sandbox chưa có role EC2. Phần đọc CloudTrail từ S3 **chưa kiểm chứng trên account thật**. Chưa có phân quyền nhiều vai trò hay giao diện.
 
 ## Chạy cục bộ
 
@@ -21,7 +21,7 @@ docker compose up --build -d --wait backend
 curl http://127.0.0.1:8000/api/v1/health/ready
 ```
 
-Trong PowerShell, dùng `curl.exe`. Khi sẵn sàng, API trả `{"status":"ok","database":"ok","schema_revision":"0004"}`. `/api/v1/health/live` chỉ cho biết tiến trình còn chạy. Tài liệu API ở <http://127.0.0.1:8000/docs>.
+Trong PowerShell, dùng `curl.exe`. Khi sẵn sàng, API trả `{"status":"ok","database":"ok","schema_revision":"0005"}`. `/api/v1/health/live` chỉ cho biết tiến trình còn chạy. Tài liệu API ở <http://127.0.0.1:8000/docs>.
 
 Sau khi cập nhật mã nguồn, luôn chạy lại `docker compose up --build -d --wait backend` trước các lệnh khác. Lệnh này build cả image `migrate` để nâng cấp schema. Nếu `/health/ready` báo sai phiên bản schema, đó là dấu hiệu bước này bị bỏ qua.
 
@@ -79,6 +79,17 @@ Baseline được dựng và duyệt qua API, tại <http://127.0.0.1:8000/docs>
 
 Cần ít nhất 5 ngày hoạt động để so tính mới và khoảng ba tuần để so tần suất riêng cho ngày thường và cuối tuần. Công thức, pseudocode và giới hạn nằm trong [baseline hành vi](docs/BEHAVIOR.md).
 
+## Phát hiện và cảnh báo
+
+```sh
+docker compose run --rm collector detect --dataset import-1
+docker compose run --rm collector alerts --dataset import-1
+```
+
+`detect` chạy toàn bộ luồng: chuẩn hóa, sinh tín hiệu, tương quan, phân loại và cập nhật cảnh báo. Chạy lại với cùng dữ liệu không tạo cảnh báo mới. Xem chi tiết và xử lý cảnh báo qua API tại <http://127.0.0.1:8000/docs>: `GET /alerts`, `GET /alerts/{id}`, `GET /alerts/{id}/events`, `PATCH /alerts/{id}`.
+
+Mức ưu tiên là thứ tự nên xem xét, không phải xác suất bị tấn công. Bảng phân loại, sơ đồ và pseudocode nằm trong [Detection Engine](docs/DETECTION.md).
+
 ## Mã nguồn backend
 
 | Đường dẫn trong `backend/` | Nội dung |
@@ -89,8 +100,9 @@ Cần ít nhất 5 ngày hoạt động để so tính mới và khoảng ba tu�
 | `app/aws/`, `app/inventory.py` | Truy cập AWS chỉ đọc, thu thập IAM và EC2 |
 | `app/cloudtrail/`, `app/normalization.py` | Đọc log, che bí mật, thu thập từ S3, chuẩn hóa |
 | `app/analysis/` | Phân tích policy, hồ sơ nghiệp vụ, ngữ cảnh, baseline hành vi, tín hiệu |
+| `app/detection/` | Tương quan, phân loại, cảnh báo, sự cố, quy trình xử lý |
 | `app/cli.py` | Lệnh thu thập, phân tích và xem kết quả |
-| `app/api/` | Health check, API hồ sơ và baseline, xác thực, định dạng lỗi, request ID |
+| `app/api/` | Health check, API hồ sơ, baseline, tín hiệu và cảnh báo, xác thực, định dạng lỗi, request ID |
 | `migrations/`, `tests/` | Migration Alembic, kiểm thử và fixture Synthetic |
 
 Khi đổi model, chạy `alembic revision --autogenerate -m "..."` trong `backend/`, rồi đọc lại migration được sinh. Alembic không tự phát hiện thay đổi của ràng buộc CHECK. Phụ thuộc trực tiếp nằm trong `requirements*.in`, bản khóa kèm hash cho Linux và Python 3.12 nằm trong `requirements*.txt`.

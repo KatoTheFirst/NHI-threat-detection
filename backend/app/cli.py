@@ -20,8 +20,9 @@ from app.cloudtrail.normalizer import NORMALIZER_VERSION
 from app.core.config import Settings, get_settings
 from app.core.errors import AppError, ConfigurationError, InvalidInputError, NotFoundError
 from app.core.logging import configure_logging
-from app.db.models import CollectionCheckpoint, CollectionJob, Dataset, DataStatus, JobStatus
+from app.db.models import Alert, CollectionCheckpoint, CollectionJob, Dataset, DataStatus, JobStatus
 from app.db.session import build_engine, build_session_factory
+from app.detection.engine import DetectionEngine
 from app.inventory import collect_inventory
 from app.repository import DatasetRepository, create_dataset
 
@@ -116,6 +117,38 @@ def analyze(session: Session, args: argparse.Namespace) -> dict:
     return analyze_dataset(session, dataset, NORMALIZER_VERSION)
 
 
+def detect(session: Session, args: argparse.Namespace) -> dict:
+    return DetectionEngine(session, _existing_dataset(session, args.dataset)).run()
+
+
+def show_alerts(session: Session, args: argparse.Namespace) -> dict:
+    dataset = _existing_dataset(session, args.dataset)
+    alerts = session.scalars(
+        select(Alert)
+        .where(Alert.dataset_id == dataset.id, Alert.is_current)
+        .order_by(Alert.last_event_at.desc(), Alert.id)
+        .limit(args.limit)
+    )
+    return {
+        "dataset": dataset.name,
+        "data_status": dataset.data_status,
+        "alerts": [
+            {
+                "id": alert.id,
+                "title": alert.title,
+                "classification": alert.classification,
+                "priority": alert.priority,
+                "confidence": alert.confidence,
+                "status": alert.status,
+                "events": alert.event_count,
+                "last_event_at": alert.last_event_at,
+                "reason": alert.evidence["classification_reason"]["detail"],
+            }
+            for alert in alerts
+        ],
+    }
+
+
 def show_signals(session: Session, args: argparse.Namespace) -> dict:
     dataset = _existing_dataset(session, args.dataset)
     return {
@@ -203,6 +236,10 @@ def build_parser() -> argparse.ArgumentParser:
     command("analyze", "Đánh giá quyền, ngữ cảnh, hành vi và sinh tín hiệu").set_defaults(
         show=analyze
     )
+    command("detect", "Chạy toàn bộ luồng phát hiện và cập nhật cảnh báo").set_defaults(show=detect)
+    alerts = command("alerts", "Xem các cảnh báo hiện hành")
+    alerts.add_argument("--limit", type=int, default=50)
+    alerts.set_defaults(show=show_alerts)
     signals = command("signals", "Xem các tín hiệu hiện hành")
     signals.add_argument("--type", choices=sorted(ALL_CATEGORIES))
     signals.add_argument("--limit", type=int, default=100)

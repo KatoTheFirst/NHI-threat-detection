@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
@@ -138,18 +138,25 @@ class SignalStore:
         return [{"code": code, "detail": self.details[code]} for code in codes]
 
 
+def current_signal_ids(dataset_id: UUID) -> Select:
+    """ID bản mới nhất của từng quy tắc trên từng đối tượng."""
+    signal = DetectionSignal
+    return (
+        select(signal.id)
+        .where(signal.dataset_id == dataset_id, signal.rule_version == RULE_VERSION)
+        .ext(distinct_on(signal.subject_key, signal.rule_id))
+        .order_by(signal.subject_key, signal.rule_id, signal.input_revision.desc())
+    )
+
+
 def list_signals(
     session: Session, dataset: Dataset, rule: str | None = None, limit: int = 100
 ) -> list[DetectionSignal]:
     """Kết quả hiện hành, mới nhất trước. Bản đã bị thay thế và no_match không được trả."""
     signal = DetectionSignal
-    latest = (
-        select(signal.id)
-        .where(signal.dataset_id == dataset.id, signal.rule_version == RULE_VERSION)
-        .ext(distinct_on(signal.subject_key, signal.rule_id))
-        .order_by(signal.subject_key, signal.rule_id, signal.input_revision.desc())
+    query = select(signal).where(
+        signal.id.in_(current_signal_ids(dataset.id)), signal.result != SignalResult.NO_MATCH
     )
-    query = select(signal).where(signal.id.in_(latest), signal.result != SignalResult.NO_MATCH)
     if rule:
         query = query.where(signal.rule_id == rule)
     return list(session.scalars(query.order_by(signal.created_at.desc(), signal.id).limit(limit)))

@@ -62,6 +62,12 @@ def test_profile_import_analyze_and_signals(cli, trail_records, tmp_path):
     [signal] = json.loads(out)["signals"]
     assert [item["code"] for item in signal["reasons"]] == ["only_unapproved_profile"]
 
+    code, out, _ = cli("detect", *dataset)
+    assert (code, json.loads(out)["alerts.insufficient_evidence"]) == (0, 1)
+    code, out, _ = cli("alerts", *dataset)
+    [alert] = json.loads(out)["alerts"]
+    assert (alert["classification"], alert["priority"]) == ("insufficient_evidence", "info")
+
     assert cli("profile-import", str(tmp_path / "missing"), *dataset)[0] == 2
     assert cli("analyze", "--dataset", "missing")[0] == 2
 

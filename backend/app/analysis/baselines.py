@@ -106,6 +106,10 @@ class EventRow:
     identity_id: uuid.UUID
     identity_arn: str
     segment: str
+    session_ref: str | None
+    data_source: str
+    resource: str | None
+    iam_actions: tuple[str, ...]
     received_at: datetime
     source_ip: str | None
     user_agent: str | None
@@ -127,6 +131,9 @@ def iter_events(
                 event.identity_id,
                 Identity.arn,
                 event.workload_id,
+                event.session_ref,
+                event.iam_actions,
+                RawEvent.source,
                 event.occurred_at,
                 event.received_at,
                 event.event_source,
@@ -168,6 +175,10 @@ def _event_row(row: Any) -> EventRow:
         row.identity_id,
         row.arn,
         str(row.workload_id) if row.workload_id else UNRESOLVED,
+        row.session_ref,
+        row.source,
+        f"{row.bucket}/{row.object_key}" if row.bucket and row.object_key else named,
+        tuple(item["action"] for item in row.iam_actions),
         row.received_at,
         row.source_ip_address,
         row.user_agent,

@@ -19,4 +19,6 @@ Bảo vệ đối tượng S3, thông tin phiên, cấu hình IAM, bằng chứn
 | R4. Hành vi mới | Hành động hoặc phạm vi mới so với lịch sử đủ mẫu và độ phủ | Đối chiếu thay đổi lịch chạy. Lịch sử có thể chứa hành vi lạm dụng. Không tự cập nhật hồ sơ được duyệt. |
 | R5. Tương quan thay đổi | Management event đổi policy hoặc binding cùng role trước tín hiệu R1–R3 trong cửa sổ cấu hình | Lưu thứ tự và khoảng cách thời gian. Thay đổi đồng thời không chứng minh quan hệ nhân quả. |
 
+R1, R2 và R3 được hiện thực bởi các tín hiệu trong [phân tích quyền và ngữ cảnh](ANALYSIS.md), R4 trong [baseline hành vi](BEHAVIOR.md), R5 trong bước tương quan của [Detection Engine](DETECTION.md).
+
 Quy tắc cần hồ sơ phải dùng phiên bản đã xác nhận. Nếu thiếu tiền đề, trả Insufficient Evidence kèm trường thiếu. Ghi riêng trạng thái nguồn bị gián đoạn. Không cộng các dấu hiệu phụ thuộc như bằng chứng độc lập. Cảnh báo phục vụ rà soát, không kết luận tấn công hay kích hoạt sửa IAM. Không bảo đảm phân biệt phiên bị lạm dụng nếu hành vi trùng hoàn toàn với hoạt động hợp lệ.

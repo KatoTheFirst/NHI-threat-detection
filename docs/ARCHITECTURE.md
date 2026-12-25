@@ -1,6 +1,6 @@
 # Kiến trúc dự kiến
 
-Một backend Python chia module, một tiến trình worker theo lô dùng chung mã nghiệp vụ, một API FastAPI và một PostgreSQL. Cách này cho phép kiểm thử từng bước bằng đầu vào cố định và dùng giao dịch cục bộ. React chỉ gọi API. Experimental Lab chạy tách biệt. Phần đã có nằm ở mục [Phase 1](#đã-triển-khai-ở-phase-1), [Phase 2](#đã-triển-khai-ở-phase-2), [Phase 3](#đã-triển-khai-ở-phase-3) và [Phase 4](#đã-triển-khai-ở-phase-4).
+Một backend Python chia module, một tiến trình worker theo lô dùng chung mã nghiệp vụ, một API FastAPI và một PostgreSQL. Cách này cho phép kiểm thử từng bước bằng đầu vào cố định và dùng giao dịch cục bộ. React chỉ gọi API. Experimental Lab chạy tách biệt. Phần đã có nằm ở mục [Phase 1](#đã-triển-khai-ở-phase-1), [Phase 2](#đã-triển-khai-ở-phase-2), [Phase 3](#đã-triển-khai-ở-phase-3), [Phase 4](#đã-triển-khai-ở-phase-4) và [Phase 5](#đã-triển-khai-ở-phase-5).
 
 ## Luồng dữ liệu và trách nhiệm
 
@@ -121,9 +121,31 @@ Thuật toán nằm trong [baseline hành vi](BEHAVIOR.md). Migration 0004 mở 
 
 API mới, cần quyền quản trị: GET, POST /identities/{id}/baselines, GET /baselines/{id}, POST /baselines/{id}/approve và /retire.
 
+### Đã triển khai ở Phase 5
+
+Luồng, bảng quyết định và pseudocode nằm trong [Detection Engine](DETECTION.md). Migration 0005 thêm incidents, alert_events, alert_history và mở rộng alerts.
+
+- **alerts** có phân loại, ưu tiên, mức chắc chắn, bằng chứng, giới hạn, khuyến nghị, kết luận khi đóng và revision. group_key duy nhất trong dataset nên chạy lại không tạo bản trùng.
+- **incidents** gom các cảnh báo cùng danh tính, cùng phiên, cùng ngày UTC. Mọi giá trị được suy từ các cảnh báo.
+- **alert_history** chỉ thêm. Mỗi dòng giữ ảnh chụp trạng thái và bằng chứng tại revision đó.
+- **is_current** là false khi dữ liệu mới không còn ủng hộ cảnh báo. Hệ thống không xóa và không tự đóng cảnh báo.
+
+API mới dưới `/api/v1`, đều cần quyền quản trị:
+
+| Phương thức và đường dẫn | Chức năng |
+| --- | --- |
+| GET /signals?dataset= | Tín hiệu hiện hành, lọc theo loại và danh tính |
+| GET /alerts?dataset= | Cảnh báo, lọc theo trạng thái, phân loại, ưu tiên, danh tính, thời gian |
+| GET /alerts/{id} | Bằng chứng, tín hiệu, giới hạn, khuyến nghị |
+| GET /alerts/{id}/events | Sự kiện gây cảnh báo và sự kiện cùng phiên |
+| GET /alerts/{id}/history | Lịch sử bằng chứng và xử lý |
+| PATCH /alerts/{id} | Đổi trạng thái, cần revision và lý do |
+| GET /incidents?dataset=, GET /incidents/{id} | Sự cố và các cảnh báo thuộc về nó |
+| GET /identities/{id} | Danh tính, workload, hồ sơ, baseline, số cảnh báo đang mở |
+
 ## Hợp đồng HTTP dự kiến
 
-Tiền tố `/api/v1`, JSON, thời gian ISO 8601 UTC. Mọi truy vấn bị giới hạn theo dataset được cấp phép. Danh sách nhận cursor và limit (mặc định 25, tối đa 100), trả `{items, next_cursor}`. Các tên trong ngoặc nhọn mô tả trường, chưa phải phản hồi thật. Riêng API hồ sơ đã có theo mục Phase 3, dùng revision thay cho version khi duyệt.
+Tiền tố `/api/v1`, JSON, thời gian ISO 8601 UTC. Mọi truy vấn bị giới hạn theo dataset được cấp phép. Danh sách nhận cursor và limit (mặc định 25, tối đa 100), trả `{items, next_cursor}`. Các tên trong ngoặc nhọn mô tả trường, chưa phải phản hồi thật. API thật nằm ở các mục Phase 3, 4 và 5, có thể khác bảng này.
 
 | Phương thức và đường dẫn | Đầu vào → đầu ra |
 | --- | --- |

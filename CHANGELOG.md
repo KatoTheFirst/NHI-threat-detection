@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## Phase 5 — Detection Engine
+
+- Thêm luồng phát hiện từ sự kiện thô tới cảnh báo, chạy bằng lệnh detect.
+- Thêm phân loại theo điều kiện gồm sáu loại được yêu cầu và loại attempted_scope_violation cho yêu cầu không thành công.
+- Thêm tương quan theo phiên STS, ngày UTC và thay đổi quyền trong 24 giờ trước đó.
+- Thêm cảnh báo có bằng chứng, giới hạn, khuyến nghị, chống trùng, gom sự cố và lịch sử xử lý.
+- Thêm API tín hiệu, cảnh báo, sự cố, chi tiết danh tính và migration 0005.
+
 ## Phase 4 — Baseline hành vi và phát hiện khác thường
 
 - Thêm baseline có phiên bản theo từng role và workload, dựng từ giai đoạn học được chọn và phải được duyệt.

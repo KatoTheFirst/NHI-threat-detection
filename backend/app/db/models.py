@@ -109,6 +109,35 @@ class ObjectStatus(StrEnum):
     REJECTED = "rejected"  # nội dung hỏng, đọc lại cũng không khác
 
 
+class Classification(StrEnum):
+    SUSPECTED_NHI_ABUSE = "suspected_nhi_abuse"
+    BUSINESS_SCOPE_VIOLATION = "business_scope_violation"  # AWS đã cho phép
+    ATTEMPTED_SCOPE_VIOLATION = "attempted_scope_violation"  # bị từ chối hoặc lỗi
+    CONTEXT_MISMATCH = "context_mismatch"
+    BEHAVIORAL_ANOMALY = "behavioral_anomaly"
+    CONFIGURATION_EXPOSURE = "configuration_exposure"
+    INSUFFICIENT_EVIDENCE = "insufficient_evidence"
+
+
+class AlertPriority(StrEnum):
+    """Thứ tự nên xem xét, không phải xác suất bị tấn công."""
+
+    CRITICAL = "critical"
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+    INFO = "info"
+
+
+class AlertResolution(StrEnum):
+    """Kết luận của người phân tích khi đóng cảnh báo."""
+
+    CONFIRMED_ABUSE = "confirmed_abuse"
+    LEGITIMATE = "legitimate"
+    CONFIGURATION_FIXED = "configuration_fixed"
+    INCONCLUSIVE = "inconclusive"
+
+
 class AlertStatus(StrEnum):
     OPEN = "open"
     REVIEWING = "reviewing"
@@ -633,26 +662,86 @@ class DetectionSignal(DatasetScoped, Base):
     limitations: Mapped[list] = mapped_column(default=list, server_default=text("'[]'::jsonb"))
 
 
+class Incident(DatasetScoped, Base):
+    """Các cảnh báo cùng danh tính, cùng phiên và cùng ngày UTC. Giá trị suy từ các cảnh báo."""
+
+    __tablename__ = "incidents"
+    __table_args__ = (
+        UniqueConstraint("dataset_id", "id"),
+        UniqueConstraint("dataset_id", "group_key"),
+        dataset_fk("identity_id", "identities"),
+        CheckConstraint("last_event_at >= first_event_at", name="event_range"),
+        Index(None, "dataset_id", "last_event_at"),
+    )
+
+    identity_id: Mapped[uuid.UUID]
+    group_key: Mapped[str] = mapped_column(String(256))
+    session_ref: Mapped[str | None] = mapped_column(String(128))
+    classification: Mapped[Classification] = mapped_column(
+        str_enum(Classification, "classification")
+    )
+    priority: Mapped[AlertPriority] = mapped_column(str_enum(AlertPriority, "priority"))
+    alert_count: Mapped[int]
+    first_event_at: Mapped[datetime]
+    last_event_at: Mapped[datetime]
+    is_current: Mapped[bool] = mapped_column(default=True)
+
+
+alert_events = Table(
+    "alert_events",
+    Base.metadata,
+    Column("dataset_id", Uuid, nullable=False),
+    Column("alert_id", Uuid, primary_key=True),
+    Column("normalized_event_id", Uuid, primary_key=True),
+    dataset_fk("alert_id", "alerts"),
+    dataset_fk("normalized_event_id", "normalized_events"),
+)
+
+
 class Alert(DatasetScoped, Base):
-    """Nhóm tín hiệu cần người xem xét. Không phải kết luận tấn công."""
+    """Nhóm tín hiệu cần người xem xét. Không phải kết luận tấn công.
+
+    is_current là False khi dữ liệu mới không còn ủng hộ cảnh báo. Bản ghi vẫn được giữ.
+    """
 
     __tablename__ = "alerts"
     __table_args__ = (
         UniqueConstraint("dataset_id", "id"),
         UniqueConstraint("dataset_id", "group_key"),
         dataset_fk("identity_id", "identities"),
+        dataset_fk("incident_id", "incidents"),
         CheckConstraint("revision > 0", name="revision_positive"),
         CheckConstraint("last_event_at >= first_event_at", name="event_range"),
+        CheckConstraint(
+            "(status = 'closed') = (resolution IS NOT NULL)", name="closed_has_resolution"
+        ),
         Index(None, "dataset_id", "status", "last_event_at"),
     )
 
     identity_id: Mapped[uuid.UUID | None]
+    incident_id: Mapped[uuid.UUID | None]
     group_key: Mapped[str] = mapped_column(String(256))
     title: Mapped[str] = mapped_column(String(256))
+    classification: Mapped[Classification] = mapped_column(
+        str_enum(Classification, "classification")
+    )
+    priority: Mapped[AlertPriority] = mapped_column(str_enum(AlertPriority, "priority"))
+    confidence: Mapped[Confidence | None] = mapped_column(str_enum(Confidence, "confidence"))
     status: Mapped[AlertStatus] = mapped_column(
         str_enum(AlertStatus, "status"), default=AlertStatus.OPEN
     )
+    resolution: Mapped[AlertResolution | None] = mapped_column(
+        str_enum(AlertResolution, "resolution")
+    )
+    is_current: Mapped[bool] = mapped_column(default=True)
+    # Tăng khi bằng chứng hoặc trạng thái đổi, để người xử lý không ghi đè lên bản chưa xem.
     revision: Mapped[int] = mapped_column(default=1)
+    engine_version: Mapped[str] = mapped_column(String(32))
+    content_digest: Mapped[str] = mapped_column(Sha256)
+    event_count: Mapped[int]
+    evidence: Mapped[dict]
+    limitations: Mapped[list]
+    recommendations: Mapped[list]
     first_event_at: Mapped[datetime]
     last_event_at: Mapped[datetime]
     signals: Mapped[list[DetectionSignal]] = relationship(
@@ -661,3 +750,22 @@ class Alert(DatasetScoped, Base):
         secondaryjoin=lambda: DetectionSignal.id == alert_signals.c.signal_id,
         viewonly=True,
     )
+
+
+class AlertHistory(DatasetScoped, Base):
+    """Nhật ký chỉ thêm, gồm thay đổi bằng chứng do hệ thống và trạng thái do con người."""
+
+    __tablename__ = "alert_history"
+    __table_args__ = (
+        dataset_fk("alert_id", "alerts"),
+        Index(None, "alert_id", "revision"),
+    )
+
+    alert_id: Mapped[uuid.UUID]
+    revision: Mapped[int]
+    kind: Mapped[str] = mapped_column(String(32))  # created, evidence, status
+    actor_ref: Mapped[str] = mapped_column(String(128))
+    reason: Mapped[str] = mapped_column(Text)
+    occurred_at: Mapped[datetime]
+    # Trạng thái, phân loại, ưu tiên, kết luận và bằng chứng sau thay đổi.
+    snapshot: Mapped[dict]
