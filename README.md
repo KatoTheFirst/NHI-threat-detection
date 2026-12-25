@@ -23,6 +23,8 @@ curl http://127.0.0.1:8000/api/v1/health/ready
 
 Trong PowerShell, dùng `curl.exe`. Khi sẵn sàng, API trả `{"status":"ok","database":"ok","schema_revision":"0004"}`. `/api/v1/health/live` chỉ cho biết tiến trình còn chạy. Tài liệu API ở <http://127.0.0.1:8000/docs>.
 
+Sau khi cập nhật mã nguồn, luôn chạy lại `docker compose up --build -d --wait backend` trước các lệnh khác. Lệnh này build cả image `migrate` để nâng cấp schema. Nếu `/health/ready` báo sai phiên bản schema, đó là dấu hiệu bước này bị bỏ qua.
+
 | Việc cần làm | Lệnh |
 | --- | --- |
 | Chạy kiểm thử | `docker compose run --build --rm test` |
