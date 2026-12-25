@@ -41,12 +41,17 @@ ClientFactory = Callable[..., Any]  # (service, region=None) -> client
 
 
 def collect_inventory(
-    session: Session, dataset: Dataset, client: ClientFactory, partition: str, regions: list[str]
+    session: Session,
+    dataset: Dataset,
+    client: ClientFactory,
+    partition: str,
+    regions: list[str],
+    source: str = SOURCE,
 ) -> CollectionJob:
     """Tự commit. Một Region lỗi không chặn Region khác nhưng độ phủ thành partial."""
     repository = DatasetRepository(session, dataset.id)
     job = repository.add(
-        CollectionJob(source=SOURCE, status=JobStatus.RUNNING, started_at=datetime.now(UTC))
+        CollectionJob(source=source, status=JobStatus.RUNNING, started_at=datetime.now(UTC))
     )
     session.commit()
     try:

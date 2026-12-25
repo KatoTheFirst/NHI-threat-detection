@@ -6,7 +6,9 @@ from alembic.config import Config
 from alembic.script import ScriptDirectory
 from fastapi import FastAPI
 
+from app.api.auth import router as auth_router
 from app.api.baselines import router as baselines_router
+from app.api.dashboard import router as dashboard_router
 from app.api.detection import router as detection_router
 from app.api.errors import register_error_handlers
 from app.api.health import router as health_router
@@ -37,7 +39,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(RequestContextMiddleware)
     register_error_handlers(app)
     app.include_router(health_router, prefix="/api/v1")
-    app.include_router(profiles_router, prefix="/api/v1")
-    app.include_router(baselines_router, prefix="/api/v1")
-    app.include_router(detection_router, prefix="/api/v1")
+    for router in (
+        auth_router,
+        profiles_router,
+        baselines_router,
+        detection_router,
+        dashboard_router,
+    ):
+        app.include_router(router, prefix="/api/v1")
     return app

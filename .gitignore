@@ -55,3 +55,5 @@ build/
 .vscode/
 .DS_Store
 Thumbs.db
+test-results/
+playwright-report/

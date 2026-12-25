@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## Phase 6 — Dashboard
+
+- Thêm giao diện React và TypeScript: tổng quan, danh tính, cảnh báo, hồ sơ nghiệp vụ, hồ sơ hành vi, cài đặt và xem log gốc.
+- Thêm đăng nhập bằng cookie httpOnly, chống CSRF, nginx cùng origin với API.
+- Thêm API tổng quan, sự kiện, policy, hành vi, thu thập, cài đặt và migration 0006.
+- Thêm lệnh demo tạo dataset Synthetic chạy qua pipeline thật.
+- Thêm kiểm thử giao diện và kiểm thử luồng người dùng trên trình duyệt thật.
+
 ## Phase 5 — Detection Engine
 
 - Thêm luồng phát hiện từ sự kiện thô tới cảnh báo, chạy bằng lệnh detect.

@@ -12,6 +12,13 @@ x-backend-env: &backend-env
 x-api-env: &api-env
   API_ADMIN_TOKEN: ${API_ADMIN_TOKEN:-}
   API_ADMIN_REF: ${API_ADMIN_REF:-local-admin}
+  SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+  # Chỉ để dashboard hiển thị cấu hình. Backend không có credential và không gọi AWS.
+  AWS_COLLECTION_ENABLED: ${AWS_COLLECTION_ENABLED:-false}
+  AWS_EXPECTED_ACCOUNT_ID: ${AWS_EXPECTED_ACCOUNT_ID:-}
+  AWS_REGIONS: ${AWS_REGIONS:-}
+  CLOUDTRAIL_BUCKET: ${CLOUDTRAIL_BUCKET:-}
+  CLOUDTRAIL_ORGANIZATION_ID: ${CLOUDTRAIL_ORGANIZATION_ID:-}
 
 services:
   db:
@@ -52,6 +59,19 @@ services:
         - python
         - -c
         - "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=4)"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # Dashboard và API dùng chung một origin. Chỉ nghe trên máy cục bộ.
+  frontend:
+    build: { context: frontend }
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8088}:8080"
+    depends_on:
+      backend: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/icon.svg"]
       interval: 5s
       timeout: 5s
       retries: 12

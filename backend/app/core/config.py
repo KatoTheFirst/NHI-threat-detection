@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     api_admin_token: SecretStr | None = Field(default=None, min_length=32)
     api_admin_ref: str = Field(default="local-admin", min_length=1, max_length=128)
 
+    session_cookie_secure: bool = False
+
     # Thu thập AWS tắt mặc định. Credential lấy từ provider chain của Boto3, không khai báo ở đây.
     aws_collection_enabled: bool = False
     aws_profile: str | None = None

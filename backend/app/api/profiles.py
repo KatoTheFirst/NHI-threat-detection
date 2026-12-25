@@ -6,15 +6,29 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Query, Request
 from pydantic import AwareDatetime, BaseModel, ConfigDict
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.analysis import profiles
 from app.analysis.permissions import permission_report
+from app.analysis.signal_store import LINKED_ROLE_PATH
 from app.api.auth import Admin, require_admin
 from app.cloudtrail.normalizer import NORMALIZER_VERSION
 from app.core.errors import InvalidInputError, NotFoundError
-from app.db.models import BusinessProfile, Dataset, Identity, ProfileOrigin, ProfileStatus
+from app.db.models import (
+    Alert,
+    AlertPriority,
+    AlertStatus,
+    BehavioralProfile,
+    BusinessProfile,
+    Classification,
+    Dataset,
+    Identity,
+    NormalizedEvent,
+    ProfileOrigin,
+    ProfileStatus,
+    WorkloadSnapshot,
+)
 from app.db.session import get_session
 from app.repository import DatasetRepository
 from app.schemas import InputModel
@@ -41,8 +55,20 @@ class IdentityOut(OutputModel):
     name: str
 
 
+class IdentityRow(IdentityOut):
+    identity_type: str = "IAM role"  # MVP chỉ theo dõi role
+    service_linked: bool
+    workloads: int
+    open_alerts: int
+    highest_priority: AlertPriority | None
+    has_profile: bool
+    has_draft_profile: bool
+    has_baseline: bool
+    last_event_at: datetime | None
+
+
 class IdentityPage(BaseModel):
-    items: list[IdentityOut]
+    items: list[IdentityRow]
     next_cursor: uuid.UUID | None
 
 
@@ -110,15 +136,114 @@ def _profile(session: Session, profile_id: uuid.UUID) -> BusinessProfile:
 def list_identities(
     session: Db,
     dataset: str,
+    q: Annotated[str | None, Query(max_length=200)] = None,
+    has_open_alerts: bool | None = None,
+    has_profile: bool | None = None,
+    include_service_linked: bool = True,
     cursor: uuid.UUID | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
 ) -> IdentityPage:
+    now = datetime.now(UTC)
     query = select(Identity).where(Identity.dataset_id == find_dataset(session, dataset).id)
+    if q:
+        query = query.where(Identity.arn.icontains(q, autoescape=True))
+    if not include_service_linked:
+        query = query.where(~Identity.arn.contains(LINKED_ROLE_PATH, autoescape=True))
+    open_alert = _open_alerts().where(Alert.identity_id == Identity.id).exists()
+    profile = (
+        select(BusinessProfile.id)
+        .where(BusinessProfile.identity_id == Identity.id, *profiles.effective_at(now))
+        .exists()
+    )
+    if has_open_alerts is not None:
+        query = query.where(open_alert if has_open_alerts else ~open_alert)
+    if has_profile is not None:
+        query = query.where(profile if has_profile else ~profile)
     if cursor:
         query = query.where(Identity.id > cursor)
     rows = list(session.scalars(query.order_by(Identity.id).limit(limit + 1)))
     more = len(rows) > limit
-    return IdentityPage(items=rows[:limit], next_cursor=rows[limit - 1].id if more else None)
+    return IdentityPage(
+        items=_identity_rows(session, rows[:limit], now),
+        next_cursor=rows[limit - 1].id if more else None,
+    )
+
+
+def _open_alerts():
+    """Cảnh báo cần xem. Thiếu dữ liệu không được tính là cảnh báo về danh tính."""
+    return select(Alert.identity_id, Alert.priority).where(
+        Alert.is_current,
+        Alert.status != AlertStatus.CLOSED,
+        Alert.classification != Classification.INSUFFICIENT_EVIDENCE,
+    )
+
+
+def _identity_rows(session: Session, rows: list[Identity], now: datetime) -> list[IdentityRow]:
+    ids = [row.id for row in rows]
+    snapshot, baseline, event = WorkloadSnapshot, BehavioralProfile, NormalizedEvent
+    if not ids:
+        return []
+    latest = (
+        select(snapshot.collection_job_id)
+        .where(snapshot.dataset_id == rows[0].dataset_id)
+        .order_by(snapshot.observed_at.desc())
+        .limit(1)
+        .scalar_subquery()
+    )
+    workloads = dict(
+        session.execute(
+            select(snapshot.identity_id, func.count())
+            .where(snapshot.identity_id.in_(ids), snapshot.collection_job_id == latest)
+            .group_by(snapshot.identity_id)
+        ).all()
+    )
+    alerts: dict[uuid.UUID, list[AlertPriority]] = {}
+    for identity_id, priority in session.execute(_open_alerts().where(Alert.identity_id.in_(ids))):
+        alerts.setdefault(identity_id, []).append(priority)
+    approved = set(
+        session.scalars(
+            select(BusinessProfile.identity_id).where(
+                BusinessProfile.identity_id.in_(ids), *profiles.effective_at(now)
+            )
+        )
+    )
+    drafts = set(
+        session.scalars(
+            select(BusinessProfile.identity_id).where(
+                BusinessProfile.identity_id.in_(ids), BusinessProfile.status == ProfileStatus.DRAFT
+            )
+        )
+    )
+    learned = set(
+        session.scalars(
+            select(baseline.identity_id).where(
+                baseline.identity_id.in_(ids), baseline.status == ProfileStatus.APPROVED
+            )
+        )
+    )
+    last = dict(
+        session.execute(
+            select(event.identity_id, func.max(event.occurred_at))
+            .where(event.identity_id.in_(ids))
+            .group_by(event.identity_id)
+        ).all()
+    )
+    return [
+        IdentityRow(
+            **IdentityOut.model_validate(row).model_dump(),
+            service_linked=LINKED_ROLE_PATH in row.arn,
+            workloads=workloads.get(row.id, 0),
+            open_alerts=len(alerts.get(row.id, [])),
+            highest_priority=min(
+                alerts.get(row.id, []), key=list(AlertPriority).index, default=None
+            ),
+            has_profile=row.id in approved,
+            has_draft_profile=row.id in drafts,
+            has_baseline=row.id in learned,
+            last_event_at=last.get(row.id),
+        )
+        for row in rows
+    ]
 
 
 @router.get("/identities/{identity_id}/permissions")

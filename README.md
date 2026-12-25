@@ -6,28 +6,29 @@ Context-Aware Non-Human Identity Threat Detection in Cloud Environments
 
 Dự án thực tập nghiên cứu cách đối chiếu hoạt động S3 của phiên role EC2 với phạm vi nghiệp vụ đã xác nhận và lịch sử quan sát. Mỗi cảnh báo dự kiến giải thích được dấu hiệu, bằng chứng và phần còn chưa biết.
 
-**Phase 5** có backend FastAPI và PostgreSQL, bộ thu thập IAM, EC2, CloudTrail chỉ đọc, bộ chuẩn hóa sự kiện, phân tích quyền khai báo, hồ sơ nghiệp vụ, baseline hành vi và Detection Engine tạo cảnh báo giải thích được. Phần đọc IAM và EC2 đã chạy được trên sandbox nhưng sandbox chưa có role EC2. Phần đọc CloudTrail từ S3 **chưa kiểm chứng trên account thật**. Chưa có phân quyền nhiều vai trò hay giao diện.
+**Phase 6** có dashboard React, backend FastAPI và PostgreSQL, bộ thu thập IAM, EC2, CloudTrail chỉ đọc, bộ chuẩn hóa sự kiện, phân tích quyền khai báo, hồ sơ nghiệp vụ, baseline hành vi và Detection Engine tạo cảnh báo giải thích được. Phần đọc IAM và EC2 đã chạy được trên sandbox nhưng sandbox chưa có role EC2. Phần đọc CloudTrail từ S3 **chưa kiểm chứng trên account thật**. Chưa có phân quyền nhiều vai trò.
 
 ## Chạy cục bộ
 
 Cần Docker có Compose. Không cần tài khoản AWS.
 
 1. Tạo tệp cấu hình: `cp .env.example .env` (PowerShell: `Copy-Item .env.example .env`).
-2. Mở `.env`, đặt `POSTGRES_PASSWORD` là một mật khẩu cục bộ mới. Nếu mật khẩu có ký tự `$`, đặt cả giá trị trong nháy đơn.
+2. Mở `.env`, đặt `POSTGRES_PASSWORD` là một mật khẩu cục bộ mới và `API_ADMIN_TOKEN` là chuỗi ngẫu nhiên ít nhất 32 ký tự. Nếu mật khẩu có ký tự `$`, đặt cả giá trị trong nháy đơn.
 3. Khởi động database, chạy migration rồi mở API:
 
 ```sh
-docker compose up --build -d --wait backend
+docker compose up --build -d --wait frontend
 curl http://127.0.0.1:8000/api/v1/health/ready
 ```
 
-Trong PowerShell, dùng `curl.exe`. Khi sẵn sàng, API trả `{"status":"ok","database":"ok","schema_revision":"0005"}`. `/api/v1/health/live` chỉ cho biết tiến trình còn chạy. Tài liệu API ở <http://127.0.0.1:8000/docs>.
+Trong PowerShell, dùng `curl.exe`. Khi sẵn sàng, API trả `{"status":"ok","database":"ok","schema_revision":"0006"}`. `/api/v1/health/live` chỉ cho biết tiến trình còn chạy. Tài liệu API ở <http://127.0.0.1:8000/docs>.
 
-Sau khi cập nhật mã nguồn, luôn chạy lại `docker compose up --build -d --wait backend` trước các lệnh khác. Lệnh này build cả image `migrate` để nâng cấp schema. Nếu `/health/ready` báo sai phiên bản schema, đó là dấu hiệu bước này bị bỏ qua.
+Sau khi cập nhật mã nguồn, luôn chạy lại `docker compose up --build -d --wait frontend` trước các lệnh khác. Lệnh này build cả image `migrate` để nâng cấp schema. Nếu `/health/ready` báo sai phiên bản schema, đó là dấu hiệu bước này bị bỏ qua.
 
 | Việc cần làm | Lệnh |
 | --- | --- |
 | Chạy kiểm thử | `docker compose run --build --rm test` |
+| Kiểm thử giao diện | Trong `frontend/`: `npm ci`, `npm run lint`, `npm test`, `npm run build` |
 | Kiểm tra định dạng mã | `docker compose run --build --rm test sh -c "ruff check --no-cache . && ruff format --no-cache --check ."` |
 | Xem log JSON | `docker compose logs -f backend` |
 | Dừng, giữ dữ liệu | `docker compose down` |
@@ -36,6 +37,20 @@ Sau khi cập nhật mã nguồn, luôn chạy lại `docker compose up --build 
 Kiểm thử tạo database tạm `nhi_test_*` rồi tự xóa, không đụng dữ liệu phát triển. Nếu cổng 5432 hoặc 8000 đã bị chiếm, đổi `POSTGRES_PORT` hoặc `BACKEND_PORT` trong `.env`. Đổi `POSTGRES_PASSWORD` sau lần chạy đầu không đổi mật khẩu của volume đã có.
 
 Trên Windows, nếu build dừng ở `additional privileges requested`, terminal đang ở đường dẫn có ký tự ổ đĩa viết thường (`d:\...`). Chuyển lại bằng chữ hoa, ví dụ `cd D:\...`, rồi chạy lại.
+
+## Dashboard
+
+Mở <http://127.0.0.1:8088> và đăng nhập bằng `API_ADMIN_TOKEN`. Khi chưa có dữ liệu, tạo dataset trình diễn:
+
+```sh
+docker compose run --build --rm collector demo --dataset demo-synthetic
+```
+
+Lệnh này sinh cấu hình và log **Synthetic** cho ba role, rồi để đúng pipeline của sản phẩm tạo ra tín hiệu và cảnh báo. Dataset luôn mang nhãn Synthetic, dashboard hiện dải sọc cảnh báo để không nhầm với dữ liệu AWS.
+
+Hướng dẫn từng trang và kịch bản trình diễn nằm trong [hướng dẫn dashboard](docs/DASHBOARD.md).
+
+**Phạm vi:** dashboard và API chỉ nghe trên `127.0.0.1`. Không mở ra mạng ngoài khi chưa có HTTPS và phân quyền nhiều người dùng.
 
 ## Thu thập dữ liệu
 
@@ -106,6 +121,8 @@ Mức ưu tiên là thứ tự nên xem xét, không phải xác suất bị t�
 | `migrations/`, `tests/` | Migration Alembic, kiểm thử và fixture Synthetic |
 
 Khi đổi model, chạy `alembic revision --autogenerate -m "..."` trong `backend/`, rồi đọc lại migration được sinh. Alembic không tự phát hiện thay đổi của ràng buộc CHECK. Phụ thuộc trực tiếp nằm trong `requirements*.in`, bản khóa kèm hash cho Linux và Python 3.12 nằm trong `requirements*.txt`.
+
+Mã giao diện nằm trong `frontend/src/`: `api.ts` là client duy nhất gọi backend, `pages/` chứa các trang, `charts.tsx` chứa biểu đồ. Kiểm thử trên trình duyệt thật nằm trong `frontend/e2e/`.
 
 ## Tài liệu
 

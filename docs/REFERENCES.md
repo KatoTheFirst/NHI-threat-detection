@@ -33,6 +33,6 @@
 
 - [Python](https://www.python.org/downloads/), [PostgreSQL](https://www.postgresql.org/support/versioning/), [Node.js](https://nodejs.org/en/about/previous-releases), [Docker Compose](https://github.com/docker/compose/releases/tag/v5.8.1).
 - Metadata PyPI của [FastAPI](https://pypi.org/project/fastapi/0.168.4/), [Boto3](https://pypi.org/project/boto3/1.45.8/), [SQLAlchemy](https://pypi.org/project/SQLAlchemy/2.1.10/), [Alembic](https://pypi.org/project/alembic/1.20.1/), [psycopg](https://pypi.org/project/psycopg/3.3.11/) và [Pytest](https://pypi.org/project/pytest/9.2.0/).
-- Metadata npm của [React](https://registry.npmjs.org/react/19.2.4), [React DOM](https://registry.npmjs.org/react-dom/19.2.4) và [TypeScript](https://registry.npmjs.org/typescript/5.9.3).
+- Metadata npm của [React](https://registry.npmjs.org/react/19.2.9), [React DOM](https://registry.npmjs.org/react-dom/19.2.9) và [TypeScript](https://registry.npmjs.org/typescript/5.9.3).
 
 Đây là nguồn cho thiết kế và lựa chọn phiên bản. Bằng chứng thực nghiệm phải được thu riêng.

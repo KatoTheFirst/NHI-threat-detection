@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.analysis.profiles import import_profile, parse_profile
 from app.analysis.service import ALL_CATEGORIES, analyze_dataset
 from app.analysis.signal_store import list_signals
-from app.aws.access import open_access
+from app.aws.access import AwsAccess, open_access
 from app.cloudtrail.collector import TrailLocation, collect_from_s3, import_files
 from app.cloudtrail.normalizer import NORMALIZER_VERSION
 from app.core.config import Settings, get_settings
@@ -22,9 +22,11 @@ from app.core.errors import AppError, ConfigurationError, InvalidInputError, Not
 from app.core.logging import configure_logging
 from app.db.models import Alert, CollectionCheckpoint, CollectionJob, Dataset, DataStatus, JobStatus
 from app.db.session import build_engine, build_session_factory
+from app.demo import load_demo
 from app.detection.engine import DetectionEngine
 from app.inventory import collect_inventory
 from app.repository import DatasetRepository, create_dataset
+from app.runtime_settings import aws_allowed
 
 IMPORTABLE = (DataStatus.UNKNOWN, DataStatus.SYNTHETIC, DataStatus.SIMULATED)
 
@@ -60,8 +62,14 @@ def job_report(job: CollectionJob) -> dict:
     }
 
 
+def _open_aws(session: Session, settings: Settings) -> AwsAccess:
+    if settings.aws_collection_enabled and not aws_allowed(session, settings):
+        raise ConfigurationError("AWS collection is set to offline in the dashboard settings")
+    return open_access(settings)
+
+
 def run_inventory(session: Session, settings: Settings, args: argparse.Namespace) -> CollectionJob:
-    access = open_access(settings)
+    access = _open_aws(session, settings)
     dataset = open_dataset(session, args.dataset, DataStatus.UNKNOWN)
     return collect_inventory(
         session, dataset, access.client, access.partition, settings.region_list
@@ -71,7 +79,7 @@ def run_inventory(session: Session, settings: Settings, args: argparse.Namespace
 def run_s3(session: Session, settings: Settings, args: argparse.Namespace) -> CollectionJob:
     if not settings.cloudtrail_bucket:
         raise ConfigurationError("CLOUDTRAIL_BUCKET is required")
-    access = open_access(settings)
+    access = _open_aws(session, settings)
     dataset = open_dataset(session, args.dataset, DataStatus.UNKNOWN)
     location = TrailLocation(
         settings.cloudtrail_bucket,
@@ -147,6 +155,10 @@ def show_alerts(session: Session, args: argparse.Namespace) -> dict:
             for alert in alerts
         ],
     }
+
+
+def demo(session: Session, args: argparse.Namespace) -> dict:
+    return load_demo(session, args.dataset)
 
 
 def show_signals(session: Session, args: argparse.Namespace) -> dict:
@@ -237,6 +249,7 @@ def build_parser() -> argparse.ArgumentParser:
         show=analyze
     )
     command("detect", "Chạy toàn bộ luồng phát hiện và cập nhật cảnh báo").set_defaults(show=detect)
+    command("demo", "Tạo dataset Synthetic để trình diễn").set_defaults(show=demo)
     alerts = command("alerts", "Xem các cảnh báo hiện hành")
     alerts.add_argument("--limit", type=int, default=50)
     alerts.set_defaults(show=show_alerts)

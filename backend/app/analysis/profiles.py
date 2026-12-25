@@ -269,17 +269,21 @@ def retire(session: Session, profile: BusinessProfile) -> BusinessProfile:
     return profile
 
 
+def effective_at(at: datetime) -> tuple:
+    """Điều kiện SQL cho hồ sơ đã duyệt có hiệu lực tại `at`."""
+    return (
+        BusinessProfile.status != ProfileStatus.DRAFT,
+        BusinessProfile.valid_from <= at,
+        or_(BusinessProfile.valid_to.is_(None), BusinessProfile.valid_to > at),
+    )
+
+
 def effective_profile(
     session: Session, identity_id: uuid.UUID, at: datetime
 ) -> BusinessProfile | None:
     """Hồ sơ đã được duyệt có hiệu lực tại `at`. Bản nháp và gợi ý không bao giờ được trả."""
     return session.scalar(
-        select(BusinessProfile).where(
-            BusinessProfile.identity_id == identity_id,
-            BusinessProfile.status != ProfileStatus.DRAFT,
-            BusinessProfile.valid_from <= at,
-            or_(BusinessProfile.valid_to.is_(None), BusinessProfile.valid_to > at),
-        )
+        select(BusinessProfile).where(BusinessProfile.identity_id == identity_id, *effective_at(at))
     )
 
 

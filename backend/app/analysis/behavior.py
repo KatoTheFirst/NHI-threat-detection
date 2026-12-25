@@ -7,7 +7,7 @@ import ipaddress
 import math
 import re
 from collections import Counter, defaultdict
-from collections.abc import Collection, Iterable
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from statistics import median
@@ -142,6 +142,7 @@ def build_features(
     coverage_confirmed: bool,
     gaps: Collection[Interval] = (),
     blocked: Collection[tuple[str, datetime]] = (),
+    params: Mapping[str, Any] = PARAMS,
 ) -> tuple[dict[str, Any], int]:
     """Trả (đặc trưng, số sự kiện đã dùng).
 
@@ -193,19 +194,23 @@ def build_features(
         "outcomes": dict(sorted(outcomes.items())),
         "success_rate": outcomes["succeeded"] / known if known else None,
         "failure_rate": (known - outcomes["succeeded"]) / known if known else None,
-        "sufficiency": {name: _sufficiency(values[name], len(days[name])) for name in FEATURES},
+        "sufficiency": {
+            name: _sufficiency(values[name], len(days[name]), params) for name in FEATURES
+        },
     }
     return features, total
 
 
-def _sufficiency(values: Counter[str], active_days: int) -> dict[str, Any]:
+def _sufficiency(
+    values: Counter[str], active_days: int, params: Mapping[str, Any]
+) -> dict[str, Any]:
     events = values.total()
     reason = None
-    if events < PARAMS["min_events"]:
+    if events < params["min_events"]:
         reason = "too_few_events"
-    elif active_days < PARAMS["min_active_days"]:
+    elif active_days < params["min_active_days"]:
         reason = "too_few_days"
-    elif len(values) > PARAMS["max_values"]:
+    elif len(values) > params["max_values"]:
         reason = "too_many_values"
     return {"reason": reason, "events": events, "active_days": active_days}
 
@@ -245,7 +250,10 @@ class FrequencyResult:
 
 
 def check_frequency(
-    observed: int, window: datetime, slots: dict[str, dict[str, Any]]
+    observed: int,
+    window: datetime,
+    slots: dict[str, dict[str, Any]],
+    params: Mapping[str, Any] = PARAMS,
 ) -> FrequencyResult:
     """Modified z-score dựa trên trung vị và MAD của cùng khung giờ. Chỉ xét phía tăng.
 
@@ -256,14 +264,14 @@ def check_frequency(
     """
     for index, slot in enumerate(slot_names(window)):
         history = slots.get(slot)
-        if history is None or history["n"] < PARAMS["min_slot_samples"]:
+        if history is None or history["n"] < params["min_slot_samples"]:
             continue
         center = history["median"]
         spread = 1.4826 * history["mad"]
         floor = max(math.sqrt(center), 1.0)
         scale = max(spread, floor)
         score = (observed - center) / scale
-        unusual = score > PARAMS["z_threshold"] and observed - center >= PARAMS["min_excess"]
+        unusual = score > params["z_threshold"] and observed - center >= params["min_excess"]
         return FrequencyResult(
             unusual, slot, history, round(scale, 3), round(score, 2), spread < floor, index > 0
         )

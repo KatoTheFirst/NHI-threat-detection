@@ -7,6 +7,7 @@ Bảo vệ đối tượng S3, thông tin phiên, cấu hình IAM, bằng chứn
 - **Sandbox → collector**. Tách quyền lab và quyền đọc tối thiểu. Không dùng root, không lưu credential vào ứng dụng. Dùng provider chain [8](REFERENCES.md). Xem nội dung log và tên object là đầu vào không tin cậy, giới hạn kích thước, kiểm tra schema và escape khi hiển thị.
 - **Worker → PostgreSQL**. Giới hạn truy cập bản gốc, chỉ lưu tham chiếu nội bộ khi đủ dùng. Tách quyền đọc API và ghi worker. Kiểm tra replay, lô lỗi và khoảng trống. Chốt thời hạn lưu và quy trình xóa trước khi nhận log thật.
 - **Trình duyệt → API**. Bắt buộc xác thực và phân quyền phía máy chủ trước khi dùng dữ liệu thật. Thử truy cập trái quyền, sửa phiên bản cũ và chèn nội dung hiển thị. Ghi lịch sử xác nhận và phân loại, che ID và key nhạy cảm.
+- **Trang web khác → API cục bộ**. Cookie SameSite=Strict, header bắt buộc khi ghi và danh sách tên miền của nginx chặn trang khác gọi vào API. Nội dung log chỉ được hiển thị dạng văn bản.
 - **Lab → sản phẩm**. Không trao quyền tạo tài nguyên cho collector. Giới hạn bucket thử nghiệm, phê duyệt chi phí và kế hoạch dọn dẹp trước khi chạy. Không đưa bằng chứng thô vào Git.
 
 ## Quy tắc dự kiến và đối chứng

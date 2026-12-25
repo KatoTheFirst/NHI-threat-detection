@@ -503,29 +503,34 @@ def related_events(
         select(event, RawEvent, event.id.in_(triggers))
         .join(RawEvent, RawEvent.id == event.raw_event_id)
         .where(condition)
-        .order_by(event.occurred_at, event.id)
+        .order_by(event.id.in_(triggers).desc(), event.occurred_at, event.id)
         .limit(limit)
         .offset(offset)
     )
     return [
-        {
-            "relation": "trigger" if is_trigger else "same_session",
-            "event_id": raw.event_id,
-            "occurred_at": item.occurred_at,
-            "received_at": item.received_at,
-            "event_source": item.event_source,
-            "event_name": item.event_name,
-            "iam_actions": item.iam_actions,
-            "outcome": item.outcome,
-            "error_code": item.error_code,
-            "resource_arn": item.resource_arn,
-            "source_ip_address": item.source_ip_address,
-            "vpc_endpoint_id": item.vpc_endpoint_id,
-            "user_agent": item.user_agent,
-            "unknown_fields": item.unknown_fields,
-            "data_source": raw.source,
-            "source_ref": raw.source_ref,
-            "payload_sha256": raw.payload_sha256,
-        }
+        {"relation": "trigger" if is_trigger else "same_session", **event_view(item, raw)}
         for item, raw, is_trigger in rows
     ], total
+
+
+def event_view(item: NormalizedEvent, raw: RawEvent) -> dict[str, Any]:
+    return {
+        "event_id": raw.event_id,
+        "identity_id": item.identity_id,
+        "occurred_at": item.occurred_at,
+        "received_at": item.received_at,
+        "event_source": item.event_source,
+        "event_name": item.event_name,
+        "iam_actions": item.iam_actions,
+        "outcome": item.outcome,
+        "error_code": item.error_code,
+        "resource_name": item.resource_name,
+        "resource_arn": item.resource_arn,
+        "source_ip_address": item.source_ip_address,
+        "vpc_endpoint_id": item.vpc_endpoint_id,
+        "user_agent": item.user_agent,
+        "unknown_fields": item.unknown_fields,
+        "data_source": raw.source,
+        "source_ref": raw.source_ref,
+        "payload_sha256": raw.payload_sha256,
+    }

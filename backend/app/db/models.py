@@ -769,3 +769,20 @@ class AlertHistory(DatasetScoped, Base):
     occurred_at: Mapped[datetime]
     # Trạng thái, phân loại, ưu tiên, kết luận và bằng chứng sau thay đổi.
     snapshot: Mapped[dict]
+
+
+class SystemSettings(Base):
+    """Một dòng duy nhất, tạo sẵn trong migration. Không chứa bí mật."""
+
+    __tablename__ = "system_settings"
+    __table_args__ = (
+        CheckConstraint("id = '00000000-0000-0000-0000-000000000001'", name="singleton"),
+        CheckConstraint("collection_mode IN ('offline', 'aws')", name="collection_mode"),
+    )
+    SINGLETON = uuid.UUID(int=1)
+
+    collection_mode: Mapped[str] = mapped_column(String(16))
+    baseline: Mapped[dict]
+    revision: Mapped[int]
+    updated_by: Mapped[str | None] = mapped_column(String(128))
+    updated_at: Mapped[datetime | None]

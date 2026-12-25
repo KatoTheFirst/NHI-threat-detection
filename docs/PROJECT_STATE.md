@@ -1,18 +1,18 @@
 # Trạng thái dự án
 
-## Phase 5 — Hoàn thành với dữ liệu Synthetic
+## Phase 6 — Hoàn thành, dùng trên máy cục bộ
 
-- Đã có Detection Engine chạy trọn luồng từ sự kiện thô tới cảnh báo: tương quan, phân loại theo điều kiện, ưu tiên, sự cố, lịch sử xử lý và API. Thuật toán, sơ đồ, pseudocode và giới hạn nằm trong [Detection Engine](DETECTION.md), thiết kế ở [kiến trúc](ARCHITECTURE.md#đã-triển-khai-ở-phase-5).
-- Phase 5 không gọi AWS và không tạo tài nguyên nào.
+- Đã có dashboard React gọi API thật: tổng quan, danh tính, cảnh báo, hồ sơ nghiệp vụ, hồ sơ hành vi, cài đặt và xem log gốc. Cách dùng và kịch bản trình diễn nằm trong [hướng dẫn dashboard](DASHBOARD.md), thiết kế ở [kiến trúc](ARCHITECTURE.md#đã-triển-khai-ở-phase-6).
+- Lệnh demo tạo dataset Synthetic chạy qua pipeline thật. Giao diện luôn hiện nhãn nguồn dữ liệu.
+- Phase 6 không gọi AWS và không tạo tài nguyên nào.
 - Chưa có dữ liệu AWS-Verified hoặc kết quả thực nghiệm. Các điều kiện và tham số chưa được đánh giá trên dữ liệu thật.
-- Chưa có phân quyền nhiều vai trò hay giao diện.
 
 ### Đã kiểm tra ngày 2026-12-25
 
-- 438 ca Pytest đạt trên PostgreSQL 17.12 và Python 3.12.16. Ruff đạt.
-- Bảy tình huống của phase đều cho kết quả kỳ vọng: hoạt động bình thường, quyền dư thừa chưa dùng, truy cập ngoài phạm vi thành công và bị từ chối, hành vi lạ nhưng đúng nghiệp vụ, nhiều dấu hiệu đồng thời, dữ liệu thiếu hoặc mâu thuẫn.
-- Cũng đã kiểm thử: chạy lại không đổi kết quả, sự kiện đến muộn nâng mức và mở lại cảnh báo, cảnh báo mất căn cứ, tương quan thay đổi quyền, đổi trạng thái với revision cũ.
-- Chỉ kiểm tra trên Docker Desktop cho Windows. Chưa có CI.
+- Backend: 457 ca Pytest đạt trên PostgreSQL 17.12 và Python 3.12.16. Ruff đạt.
+- Giao diện: 10 ca Vitest, 12 ca Playwright trên Microsoft Edge với stack Compose thật, TypeScript, ESLint và build đạt.
+- Luồng đã kiểm thử trên trình duyệt: từ tổng quan tới log gốc, xử lý cảnh báo, tạo và duyệt hồ sơ, xem baseline, đổi cài đặt, mất kết nối backend, đăng xuất. Mười trang không tràn ngang ở 390, 820 và 1360 px.
+- Chưa kiểm thử trên Firefox, Safari, điện thoại thật và trình đọc màn hình. Chưa có CI.
 
 ## Kiểm chứng chỉ đọc trên sandbox (2026-12-25)
 
@@ -28,16 +28,16 @@
 
 ## Việc còn mở
 
-- Phân quyền nhiều vai trò và thay token tĩnh trước khi mở API ra ngoài máy cục bộ. Chốt thời gian lưu dữ liệu.
+- HTTPS, phân quyền nhiều người dùng và giới hạn đăng nhập sai trước khi mở dashboard ra ngoài máy cục bộ. Chốt thời gian lưu dữ liệu.
 - Lệnh detect đánh giá lại toàn bộ dataset mỗi lần. Đủ dùng cho lab, cần thu hẹp khi dữ liệu lớn.
 - Chưa có lịch tự chạy detect sau khi thu thập.
-- Dashboard thuộc Phase 6, lab và đánh giá thuộc Phase 7 theo [lộ trình](ROADMAP.md).
+- Lab và đánh giá thuộc Phase 7 theo [lộ trình](ROADMAP.md).
 
 ## Điểm bắt đầu phiên sau
 
-Đọc [quy tắc](../AGENTS.md), [đặc tả](PROJECT_SPEC.md), [kiến trúc](ARCHITECTURE.md), [mô hình đe dọa](THREAT_MODEL.md) và [lộ trình](ROADMAP.md). Cách chạy và kiểm thử nằm trong [README](../README.md). Xem [phân tích quyền](ANALYSIS.md), [baseline hành vi](BEHAVIOR.md), [nguồn dữ liệu](DATA_SOURCES.md), [nguồn](REFERENCES.md), [ghi chú báo cáo](REPORT_NOTES.md) và [nhật ký](../CHANGELOG.md) khi liên quan.
+Đọc [quy tắc](../AGENTS.md), [đặc tả](PROJECT_SPEC.md), [kiến trúc](ARCHITECTURE.md), [mô hình đe dọa](THREAT_MODEL.md) và [lộ trình](ROADMAP.md). Cách chạy và kiểm thử nằm trong [README](../README.md). Xem [phân tích quyền](ANALYSIS.md), [baseline hành vi](BEHAVIOR.md), [Detection Engine](DETECTION.md), [nguồn dữ liệu](DATA_SOURCES.md), [nguồn](REFERENCES.md), [ghi chú báo cáo](REPORT_NOTES.md) và [nhật ký](../CHANGELOG.md) khi liên quan.
 
-Phase tiếp theo là Phase 6, chỉ bắt đầu theo yêu cầu mới.
+Phase tiếp theo là Phase 7, chỉ bắt đầu theo yêu cầu mới.
 
 ## Commit và push
 

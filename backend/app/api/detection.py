@@ -2,15 +2,15 @@
 
 import uuid
 from datetime import UTC, datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import AwareDatetime, BaseModel
-from sqlalchemy import func, select, tuple_
+from sqlalchemy import case, func, select, tuple_
 from sqlalchemy.orm import Session
 
 from app.analysis.profiles import effective_profile
-from app.analysis.service import ALL_CATEGORIES
+from app.analysis.service import ALL_CATEGORIES, ALL_DETAILS
 from app.analysis.signal_store import current_signal_ids
 from app.api.auth import Admin, require_admin
 from app.api.baselines import BaselineSummary
@@ -89,6 +89,8 @@ class AlertDetail(AlertSummary):
     # Dành cho con người. Hệ thống không tự thực hiện.
     recommendations: list[str]
     signals: list[SignalOut]
+    # Giải thích cho các mã lý do trong evidence.
+    reason_details: dict[str, str]
 
 
 class HistoryOut(OutputModel):
@@ -134,14 +136,15 @@ def _signal(row: DetectionSignal) -> SignalOut:
     )
 
 
-def _page(session: Session, query, model, moment, cursor: uuid.UUID | None, limit: int):
-    """Mới nhất trước. cursor là id của dòng cuối trang trước."""
+def _page(session: Session, query, model, moment, cursor: uuid.UUID | None, limit: int, *first):
+    """Mới nhất trước, sau các khóa trong first. cursor là id của dòng cuối trang trước."""
+    keys = (*first, moment, model.id)
     if cursor:
-        last = session.execute(select(moment, model.id).where(model.id == cursor)).first()
+        last = session.execute(select(*keys).where(model.id == cursor)).first()
         if last is None:
             raise InvalidInputError("Unknown cursor")
-        query = query.where(tuple_(moment, model.id) < tuple(last))
-    rows = list(session.scalars(query.order_by(moment.desc(), model.id.desc()).limit(limit + 1)))
+        query = query.where(tuple_(*keys) < tuple(last))
+    rows = list(session.scalars(query.order_by(*(key.desc() for key in keys)).limit(limit + 1)))
     return rows[:limit], rows[limit - 1].id if len(rows) > limit else None
 
 
@@ -177,6 +180,12 @@ def list_signals(
     return SignalPage(items=[_signal(row) for row in rows], next_cursor=following)
 
 
+def _urgency():
+    """Số lớn hơn là nên xem trước."""
+    levels = list(reversed(AlertPriority))
+    return case({level: rank for rank, level in enumerate(levels)}, value=Alert.priority)
+
+
 @router.get("/alerts")
 def list_alerts(
     session: Db,
@@ -188,6 +197,7 @@ def list_alerts(
     since: AwareDatetime | None = None,
     until: AwareDatetime | None = None,
     include_outdated: bool = False,
+    order: Literal["time", "priority"] = "time",
     cursor: uuid.UUID | None = None,
     limit: Limit = 25,
 ) -> AlertPage:
@@ -207,7 +217,8 @@ def list_alerts(
         query = query.where(Alert.first_event_at < until)
     if not include_outdated:
         query = query.where(Alert.is_current)
-    rows, following = _page(session, query, Alert, Alert.last_event_at, cursor, limit)
+    first = [_urgency()] if order == "priority" else []
+    rows, following = _page(session, query, Alert, Alert.last_event_at, cursor, limit, *first)
     return AlertPage(items=rows, next_cursor=following)
 
 
@@ -215,6 +226,8 @@ def list_alerts(
 def get_alert(session: Db, alert_id: uuid.UUID) -> AlertDetail:
     alert = _alert(session, alert_id)
     summary = AlertSummary.model_validate(alert).model_dump()
+    groups = [*alert.evidence["signals"], *alert.evidence["correlation"]["signals"]]
+    codes = {code for group in groups for code in group["reasons"]}
     signals = sorted(alert.signals, key=lambda s: (s.rule_id, str(s.id)))[:100]
     return AlertDetail(
         **summary,
@@ -223,6 +236,7 @@ def get_alert(session: Db, alert_id: uuid.UUID) -> AlertDetail:
         limitations=alert.limitations,
         recommendations=alert.recommendations,
         signals=[_signal(signal) for signal in signals],
+        reason_details={code: ALL_DETAILS[code] for code in sorted(codes) if code in ALL_DETAILS},
     )
 
 

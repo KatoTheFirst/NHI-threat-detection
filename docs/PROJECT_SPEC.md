@@ -33,9 +33,9 @@ Synthetic dùng fixture tự tạo. Simulated dùng kết quả mô phỏng. AWS
 | --- | --- |
 | Runtime và API | Python 3.12.x, FastAPI 0.168.4, Boto3 1.45.8 |
 | Lưu trữ | PostgreSQL 17.12, SQLAlchemy 2.1.10, psycopg 3.3.11, Alembic 1.20.1 |
-| Giao diện | Node.js 24 LTS, React và React DOM 19.2.4, TypeScript 5.9.3 |
+| Giao diện | Node.js 24 LTS, React và React DOM 19.2.9, TypeScript 5.9.3, Vite 8.4.6, nginx 1.29 |
 | Công cụ | Docker Compose 5.8.1, Pytest 9.2.0 |
 
-Phase 1 đã khóa và kiểm thử tích hợp Python 3.12.16, FastAPI, PostgreSQL, SQLAlchemy, psycopg, Alembic và Pytest đúng phiên bản trên, với Docker Compose 5.6.1. Boto3 và giao diện chưa được kiểm tra.
+Phase 1 đã khóa và kiểm thử tích hợp Python 3.12.16, FastAPI, PostgreSQL, SQLAlchemy, psycopg, Alembic và Pytest đúng phiên bản trên, với Docker Compose 5.6.1. Phase 6 dùng React 19.2.9 thay cho 19.2.4 vì React Router cần bản vá mới hơn.
 
 Đã đối chiếu các dòng runtime và metadata gói phát hành trong [nguồn tham khảo](REFERENCES.md). Đây là lựa chọn thiết kế. Chỉ xác nhận tương thích cho phần đã kiểm thử tích hợp.

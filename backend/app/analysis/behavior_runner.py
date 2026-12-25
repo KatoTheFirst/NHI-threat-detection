@@ -196,7 +196,7 @@ class BehaviorRunner:
             found.append("coverage_not_confirmed")
         if baseline.workload_id is None:
             found.append("workload_unresolved")
-        if at - baseline.window_end > timedelta(days=PARAMS["stale_after_days"]):
+        if at - baseline.window_end > timedelta(days=baseline.params["stale_after_days"]):
             found.append("baseline_old")
         if self._has_late_events(baseline):
             found.append("late_training_events")
@@ -276,7 +276,7 @@ class BehaviorRunner:
             slots = window.baseline.features["frequency"].get(api)
             drafts = []
             if slots is not None:  # API chưa có lịch sử thuộc về NewAPI
-                result = check_frequency(window.count, start, slots)
+                result = check_frequency(window.count, start, slots, window.baseline.params)
                 if result.unusual is None:
                     self.missing[identity_id, segment]["frequency"] = "too_few_slot_samples"
                 elif result.unusual:
@@ -298,7 +298,7 @@ class BehaviorRunner:
                         "history": {"slot": result.slot, **result.history},
                         "score": result.score,
                         "scale": result.scale,
-                        "threshold": PARAMS["z_threshold"],
+                        "threshold": window.baseline.params["z_threshold"],
                         "hours_utc": window.baseline.features["hours_utc"],
                         "baseline": baseline_ref(window.baseline),
                     }
@@ -336,7 +336,7 @@ class BehaviorRunner:
                 "segment": segment,
                 "missing": dict(sorted(missing.items())),
                 "required": {
-                    name: PARAMS[name]
+                    name: (baseline.params if baseline else PARAMS)[name]
                     for name in ("min_events", "min_active_days", "min_slot_samples")
                 },
                 "observed": baseline.features["sufficiency"] if baseline else None,

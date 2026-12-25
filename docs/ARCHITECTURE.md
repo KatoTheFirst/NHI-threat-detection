@@ -1,6 +1,6 @@
 # Kiến trúc dự kiến
 
-Một backend Python chia module, một tiến trình worker theo lô dùng chung mã nghiệp vụ, một API FastAPI và một PostgreSQL. Cách này cho phép kiểm thử từng bước bằng đầu vào cố định và dùng giao dịch cục bộ. React chỉ gọi API. Experimental Lab chạy tách biệt. Phần đã có nằm ở mục [Phase 1](#đã-triển-khai-ở-phase-1), [Phase 2](#đã-triển-khai-ở-phase-2), [Phase 3](#đã-triển-khai-ở-phase-3), [Phase 4](#đã-triển-khai-ở-phase-4) và [Phase 5](#đã-triển-khai-ở-phase-5).
+Một backend Python chia module, một tiến trình worker theo lô dùng chung mã nghiệp vụ, một API FastAPI và một PostgreSQL. Cách này cho phép kiểm thử từng bước bằng đầu vào cố định và dùng giao dịch cục bộ. React chỉ gọi API. Experimental Lab chạy tách biệt. Phần đã có nằm ở mục [Phase 1](#đã-triển-khai-ở-phase-1), [Phase 2](#đã-triển-khai-ở-phase-2), [Phase 3](#đã-triển-khai-ở-phase-3), [Phase 4](#đã-triển-khai-ở-phase-4), [Phase 5](#đã-triển-khai-ở-phase-5) và [Phase 6](#đã-triển-khai-ở-phase-6).
 
 ## Luồng dữ liệu và trách nhiệm
 
@@ -142,6 +142,26 @@ API mới dưới `/api/v1`, đều cần quyền quản trị:
 | PATCH /alerts/{id} | Đổi trạng thái, cần revision và lý do |
 | GET /incidents?dataset=, GET /incidents/{id} | Sự cố và các cảnh báo thuộc về nó |
 | GET /identities/{id} | Danh tính, workload, hồ sơ, baseline, số cảnh báo đang mở |
+
+### Đã triển khai ở Phase 6
+
+- **Triển khai.** nginx phục vụ giao diện và chuyển tiếp `/api/` tới backend, nên trình duyệt chỉ thấy một origin và API không cần CORS. nginx từ chối tên miền lạ và đặt Content-Security-Policy.
+- **Phiên đăng nhập.** Trình duyệt đổi API_ADMIN_TOKEN lấy cookie httpOnly, SameSite=Strict, hạn 8 giờ. JavaScript không đọc được cookie và không lưu token. Thao tác ghi bằng cookie cần thêm header X-NHI-Request để chống CSRF. Script vẫn dùng bearer token.
+- **Cài đặt.** Bảng system_settings (migration 0006) giữ chế độ thu thập và tham số baseline. Chế độ offline chặn lệnh đọc AWS. Chế độ aws không thể bật thu thập nếu .env chưa bật. Mỗi baseline giữ tham số lúc được dựng.
+- **Dữ liệu demo.** Lệnh demo chỉ sinh cấu hình và log Synthetic, không ghi sẵn tín hiệu hay cảnh báo.
+
+API mới dưới `/api/v1`:
+
+| Phương thức và đường dẫn | Chức năng |
+| --- | --- |
+| POST /auth/login, /auth/logout, GET /auth/session | Phiên của trình duyệt |
+| GET /datasets, GET /overview?dataset= | Danh sách dataset, số liệu tổng quan |
+| GET /events?dataset=, GET /events/{event_id}?dataset= | Sự kiện, bản ghi CloudTrail đã lưu |
+| GET /identities/{id}/policies, /identities/{id}/behavior | Policy đã chụp, hành vi so với baseline |
+| GET /collection?dataset= | Các lần thu thập và checkpoint |
+| GET, PUT /settings | Cài đặt, thông tin kết nối đã che |
+
+GET /identities có thêm tìm kiếm và bộ lọc, GET /alerts có thêm order=priority.
 
 ## Hợp đồng HTTP dự kiến
 

@@ -16,7 +16,6 @@ from sqlalchemy.orm import Session
 
 from app.analysis.behavior import (
     MODEL_VERSION,
-    PARAMS,
     Observation,
     build_features,
     client_group,
@@ -36,6 +35,7 @@ from app.db.models import (
     SignalResult,
 )
 from app.repository import DatasetRepository
+from app.runtime_settings import baseline_params
 from app.schemas import InputModel, UtcDatetime, no_nul, sha256_json
 
 UNRESOLVED = "unresolved"  # phân nhóm của các sự kiện chưa rõ workload
@@ -262,7 +262,9 @@ def _collect(
     return segments
 
 
-def _features(training: _Training, data: LearningInput) -> tuple[dict[str, Any], int, str]:
+def _features(
+    training: _Training, data: LearningInput, params: dict[str, Any]
+) -> tuple[dict[str, Any], int, str]:
     features, count = build_features(
         training.observations,
         data.window_start,
@@ -270,6 +272,7 @@ def _features(training: _Training, data: LearningInput) -> tuple[dict[str, Any],
         coverage_confirmed=data.coverage_confirmed,
         gaps=[(gap.start, gap.end) for gap in data.gaps],
         blocked=training.blocked,
+        params=params,
     )
     return features, count, sha256_json({"features": features, "count": count})
 
@@ -291,9 +294,10 @@ def build(
     segments = _collect(repository, identity, data, normalizer_version)
     if not segments:
         raise ConflictError("No events for this identity in the learning period")
+    params = baseline_params(session)
     created = []
     for segment, training in sorted(segments.items()):
-        features, count, digest = _features(training, data)
+        features, count, digest = _features(training, data, params)
         latest = session.scalar(
             select(func.max(BehavioralProfile.version)).where(
                 BehavioralProfile.identity_id == identity.id, BehavioralProfile.segment == segment
@@ -307,7 +311,7 @@ def build(
                     workload_id=None if segment == UNRESOLVED else uuid.UUID(segment),
                     version=(latest or 0) + 1,
                     model_version=MODEL_VERSION,
-                    params=PARAMS,
+                    params=params,
                     window_start=data.window_start,
                     window_end=data.window_end,
                     sample_count=count,
@@ -336,14 +340,14 @@ def approve(
     session.refresh(baseline)
     if baseline.status is not ProfileStatus.DRAFT:
         raise ConflictError("Only a draft baseline can be approved")
-    if baseline.model_version != MODEL_VERSION or baseline.params != PARAMS:
+    if baseline.model_version != MODEL_VERSION:
         raise ConflictError("The baseline was built by another model version. Rebuild it")
     if all(item["reason"] for item in baseline.features["sufficiency"].values()):
         raise ConflictError("The learning period has too little data")
     data = LearningInput.model_validate(baseline.learning_input)
     identity = repository.get(Identity, baseline.identity_id)
     training = _collect(repository, identity, data, normalizer_version).get(baseline.segment)
-    if training is None or _features(training, data)[2] != baseline.content_digest:
+    if training is None or _features(training, data, baseline.params)[2] != baseline.content_digest:
         raise ConflictError("Events in the learning period changed. Rebuild the baseline")
 
     start = effective_from or baseline.window_end
